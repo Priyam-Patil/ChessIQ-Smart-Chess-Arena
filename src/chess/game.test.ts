@@ -49,6 +49,27 @@ describe('Chess.js game rules', () => {
       'Draw by stalemate',
     );
   });
+  it('detects threefold repetition', () => {
+    const game = makeGame([
+      'Nf3',
+      'Nf6',
+      'Ng1',
+      'Ng8',
+      'Nf3',
+      'Nf6',
+      'Ng1',
+      'Ng8',
+    ]);
+    expect(resultText(game)).toBe('Draw by threefold repetition');
+  });
+  it('detects the 50-move rule and insufficient material', () => {
+    expect(resultText(new Chess('4k2r/8/8/8/8/8/8/R3K3 w - - 100 51'))).toBe(
+      'Draw by 50-move rule',
+    );
+    expect(resultText(new Chess('8/8/8/8/8/3k4/8/4K3 w - - 0 1'))).toBe(
+      'Draw by insufficient material',
+    );
+  });
   it('restores versioned saved history and safely handles corrupt or old data', () => {
     const saved = { version: 2 as const, history: ['e4', 'e5'], redo: [] };
     expect(restoreGame(saved).game.history()).toEqual(saved.history);
