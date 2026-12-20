@@ -26,6 +26,7 @@ import {
 } from '../services/history';
 import { playSound } from '../services/sound';
 import { loadPreferences } from '../services/preferences';
+import { boardCoordinates } from '../chess/orientation';
 
 export type PhasePage = 'puzzles' | 'daily' | 'history' | 'stats';
 const glyph: Record<string, string> = {
@@ -105,7 +106,7 @@ function PuzzleBoard({
   const [done, setDone] = useState(false);
   const [lineIndex, setLineIndex] = useState(0);
   const prefs = loadPreferences();
-  const board = game.board();
+  const { files, ranks } = boardCoordinates(puzzle.side === 'b');
   const legal = selected ? game.moves({ square: selected, verbose: true }) : [];
   const playSquare = (to: Square) => {
     if (done) return;
@@ -162,16 +163,17 @@ function PuzzleBoard({
   return (
     <div className="puzzle-board-wrap">
       <div className="puzzle-board">
-        {board.flatMap((row, r) =>
-          row.map((piece, f) => {
-            const sq = `${'abcdefgh'[f]}${8 - r}` as Square;
+        {ranks.flatMap((rank) =>
+          [...files].map((file) => {
+            const sq = `${file}${rank}` as Square;
+            const piece = game.get(sq);
             const m = legal.find((item) => item.to === sq);
             return (
               <button
                 key={sq}
                 aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
                 onClick={() => playSquare(sq)}
-                className={`square ${(r + f) % 2 ? 'dark' : 'light'} ${selected === sq ? 'selected' : ''} ${m ? 'puzzle-target' : ''} ${(revealed || hinted) && (hintedFrom === sq || hintedTo === sq) ? 'puzzle-hint' : ''}`}
+                className={`square ${(file.charCodeAt(0) - 97 + rank) % 2 ? 'dark' : 'light'} ${selected === sq ? 'selected' : ''} ${m ? 'puzzle-target' : ''} ${(revealed || hinted) && (hintedFrom === sq || hintedTo === sq) ? 'puzzle-hint' : ''}`}
               >
                 {piece && (
                   <span

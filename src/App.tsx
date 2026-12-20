@@ -19,6 +19,7 @@ import {
   RotateCw as RematchIcon,
   Lightbulb,
   Bot,
+  UserRound,
   Sparkles,
   MoreHorizontal,
   ChevronDown,
@@ -51,6 +52,11 @@ import { timeControls, formatClock } from './services/clocks';
 import type { TimeControl } from './services/clocks';
 import { useClocks } from './hooks/useClocks';
 import { recordCompleted } from './services/history';
+import {
+  boardCoordinates,
+  boardFlippedForGame,
+  boardSides,
+} from './chess/orientation';
 
 const glyph: Record<string, string> = {
   wk: '♔',
@@ -303,18 +309,75 @@ export default function App() {
     selected && !reviewing
       ? game.moves({ square: selected, verbose: true })
       : [];
-  const orientation = prefs.flipped
-    ? ['h', 'g', 'f', 'e', 'd', 'c', 'b', 'a']
-    : ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-  const ranks = prefs.flipped
-    ? [1, 2, 3, 4, 5, 6, 7, 8]
-    : [8, 7, 6, 5, 4, 3, 2, 1];
+  const flipped = boardFlippedForGame(
+    chess.mode,
+    chess.playerColor,
+    prefs.flipped,
+    chess.boardFlipped,
+  );
+  const { files: orientation, ranks } = boardCoordinates(flipped);
+  const sides = boardSides(flipped);
   const balance = materialBalance(game);
   const computerColor: Color = chess.playerColor === 'w' ? 'b' : 'w';
-  const playerDescription = (color: Color) => {
-    if (chess.mode === 'computer' && color === computerColor)
-      return thinking ? 'Stockfish is thinking' : 'Stockfish';
-    return !result && game.turn() === color ? 'To move' : 'Local player';
+  const renderPlayer = (color: Color, position: 'top' | 'bottom') => {
+    const isComputer = chess.mode === 'computer' && color === computerColor;
+    const name =
+      chess.mode === 'computer'
+        ? isComputer
+          ? 'Stockfish'
+          : 'You'
+        : 'Local player';
+    const active = !result && game.turn() === color;
+    return (
+      <div
+        className={`players player-${position} ${active ? 'is-active' : ''}`}
+      >
+        <div
+          className={`avatar ${color === 'w' ? 'white-avatar' : 'black-avatar'}`}
+          aria-hidden="true"
+        >
+          {chess.mode === 'computer' ? (
+            isComputer ? (
+              <Bot size={21} />
+            ) : (
+              <UserRound size={21} />
+            )
+          ) : (
+            glyph[`${color}p`]
+          )}
+        </div>
+        <div className="player-name">
+          <b>
+            {name} · {colorName(color)}
+          </b>
+          <small>
+            {isComputer && thinking && active
+              ? 'Thinking…'
+              : active
+                ? 'To move'
+                : 'Waiting'}
+          </small>
+        </div>
+        <span
+          className={`clock ${clock.active === color ? 'clock-active' : ''}`}
+          aria-label={`${colorName(color)} clock`}
+        >
+          {formatClock(color === 'w' ? clock.whiteMs : clock.blackMs)}
+        </span>
+        <div className="captured">
+          {captured(color === 'w' ? 'b' : 'w').map((piece, index) => (
+            <span key={index}>{piece}</span>
+          ))}
+        </div>
+        {(color === 'w' ? balance.advantage > 0 : balance.advantage < 0) && (
+          <span className="material">+{Math.abs(balance.advantage)}</span>
+        )}
+        <span
+          className={`turn-dot ${active ? 'active' : ''}`}
+          aria-label={active ? 'Active player' : undefined}
+        />
+      </div>
+    );
   };
   const visibleHint = hint?.fen === game.fen() && !reviewing ? hint : null;
   const pointFor = (square: Square) => {
@@ -804,44 +867,17 @@ export default function App() {
           </header>
           <div className="game-content">
             <section className="board-column">
-              <div
-                className={`players player-top ${game.turn() === 'b' && !result ? 'is-active' : ''}`}
-              >
-                <div className="avatar black-avatar">♟</div>
-                <div className="player-name">
-                  <b>Black</b>
-                  <small>{playerDescription('b')}</small>
-                </div>
-                <span
-                  className={`clock ${clock.active === 'b' ? 'clock-active' : ''}`}
-                >
-                  {formatClock(clock.blackMs)}
-                </span>
-                <div className="captured">
-                  {captured('w').map((p, i) => (
-                    <span key={i}>{p}</span>
-                  ))}
-                </div>
-                {balance.advantage < 0 && (
-                  <span className="material">
-                    +{Math.abs(balance.advantage)}
-                  </span>
-                )}
-                <span
-                  className={`turn-dot ${game.turn() === 'b' && !result ? 'active' : ''}`}
-                />
-              </div>
+              {renderPlayer(sides.top, 'top')}
               <div className="board-wrap">
                 <div className="chessboard">
                   {ranks.flatMap((rank) =>
-                    orientation.map((file, fi) => {
+                    [...orientation].map((file, fi) => {
                       const square = `${file}${rank}` as Square;
                       const piece = shownGame.get(square);
                       const verbose = shownGame.history({ verbose: true });
                       const last = verbose[verbose.length - 1];
                       const hint = legal.find((m) => m.to === square);
-                      const light =
-                        (orientation.indexOf(file) + rank) % 2 === 0;
+                      const light = (file.charCodeAt(0) - 97 + rank) % 2 === 0;
                       return (
                         <button
                           key={square}
@@ -860,7 +896,7 @@ export default function App() {
                           {fi === 0 && (
                             <span className="coord rank-coord">{rank}</span>
                           )}
-                          {fi === 7 && (
+                          {rank === ranks[7] && (
                             <span className="coord file-coord">{file}</span>
                           )}
                           {piece && (
@@ -927,31 +963,7 @@ export default function App() {
                   )}
                 </div>
               </div>
-              <div
-                className={`players player-bottom ${game.turn() === 'w' && !result ? 'is-active' : ''}`}
-              >
-                <div className="avatar white-avatar">♙</div>
-                <div className="player-name">
-                  <b>White</b>
-                  <small>{playerDescription('w')}</small>
-                </div>
-                <span
-                  className={`clock ${clock.active === 'w' ? 'clock-active' : ''}`}
-                >
-                  {formatClock(clock.whiteMs)}
-                </span>
-                <div className="captured">
-                  {captured('b').map((p, i) => (
-                    <span key={i}>{p}</span>
-                  ))}
-                </div>
-                {balance.advantage > 0 && (
-                  <span className="material">+{balance.advantage}</span>
-                )}
-                <span
-                  className={`turn-dot ${game.turn() === 'w' && !result ? 'active' : ''}`}
-                />
-              </div>
+              {renderPlayer(sides.bottom, 'bottom')}
               <div className="controls">
                 <button
                   onClick={undo}
@@ -970,7 +982,7 @@ export default function App() {
                   <span>Redo</span>
                 </button>
                 <button
-                  onClick={() => updatePref('flipped', !prefs.flipped)}
+                  onClick={() => chess.setBoardFlipped(!flipped)}
                   title="Flip board"
                 >
                   <Rotate3D size={17} />
@@ -1075,7 +1087,10 @@ export default function App() {
                     <ChevronDown size={17} />{' '}
                     {reviewing ? 'Move replay' : 'Move history'}
                   </span>
-                  <b>{history.length} half moves</b>
+                  <b>
+                    {history.length} half{' '}
+                    {history.length === 1 ? 'move' : 'moves'}
+                  </b>
                 </button>
                 <div className="history-body">
                   <div className="history-head">
@@ -1198,6 +1213,9 @@ export default function App() {
                       className="rematch-button"
                       onClick={() => {
                         chess.restart();
+                        startClock('w', timeControl);
+                        setFlagged(null);
+                        setDrawResult(null);
                         setViewPly(null);
                         setSelected(null);
                         playSound('start', prefs);

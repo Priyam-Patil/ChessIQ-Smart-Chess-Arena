@@ -860,6 +860,7 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    justify-content: flex-start;
     padding: 8px 0 4px;
   }
   .board-column {

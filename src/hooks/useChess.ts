@@ -17,6 +17,7 @@ function load() {
       mode?: GameMode;
       difficulty?: Difficulty;
       playerColor?: Color;
+      boardFlipped?: boolean | null;
     } | null;
     const restored = restoreGame(saved);
     return {
@@ -34,6 +35,10 @@ function load() {
         (saved.playerColor === 'w' || saved.playerColor === 'b')
           ? saved.playerColor
           : ('w' as const),
+      boardFlipped:
+        saved?.version === 3 && typeof saved.boardFlipped === 'boolean'
+          ? saved.boardFlipped
+          : null,
       resigned:
         (saved?.version === 2 || saved?.version === 3) &&
         (saved.resigned === 'w' || saved.resigned === 'b')
@@ -47,6 +52,7 @@ function load() {
       mode: 'local' as GameMode,
       difficulty: 'medium' as Difficulty,
       playerColor: 'w' as Color,
+      boardFlipped: null as boolean | null,
       resigned: null as 'w' | 'b' | null,
     };
   }
@@ -67,6 +73,7 @@ export function useChess() {
           mode: state.mode,
           difficulty: state.difficulty,
           playerColor: state.playerColor,
+          boardFlipped: state.boardFlipped,
         }),
       );
     } catch {
@@ -82,6 +89,7 @@ export function useChess() {
       state.game.reset();
       state.redo.length = 0;
       state.resigned = null;
+      state.boardFlipped = null;
     });
   const startGame = (
     mode: GameMode,
@@ -95,6 +103,7 @@ export function useChess() {
       state.mode = mode;
       state.difficulty = difficulty;
       state.playerColor = playerColor;
+      state.boardFlipped = null;
     });
   const undo = (count = 1) =>
     mutate(() => {
@@ -119,12 +128,17 @@ export function useChess() {
     mutate(() => {
       state.resigned = color;
     });
+  const setBoardFlipped = (flipped: boolean | null) =>
+    mutate(() => {
+      state.boardFlipped = flipped;
+    });
   return {
     game: state.game,
     redo: state.redo,
     mode: state.mode,
     difficulty: state.difficulty,
     playerColor: state.playerColor,
+    boardFlipped: state.boardFlipped,
     resigned: state.resigned,
     mutate,
     restart,
@@ -133,5 +147,6 @@ export function useChess() {
     redoMove,
     resign,
     setResigned,
+    setBoardFlipped,
   };
 }
