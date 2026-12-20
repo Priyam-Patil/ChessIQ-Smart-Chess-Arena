@@ -443,7 +443,6 @@ export default function PhaseThree({
                 );
                 setProgress(saved);
                 solveDaily(wasRevealed);
-                setRefresh((value) => value + 1);
               }}
               revealed={
                 reveal || Boolean(progress.revealed?.includes(puzzle.id))

@@ -1,5 +1,5 @@
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   color: #20352b;
   background: #edf2ee;
 }
@@ -166,7 +166,7 @@ input:focus-visible {
   border-radius: 9px;
   background: #e6eee5e8;
   color: #506a56;
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 12px;
   line-height: 1.4;
   font-style: italic;
@@ -210,6 +210,13 @@ input:focus-visible {
     0 18px 38px #203b2b29,
     0 2px 5px #203b2b12;
   touch-action: pan-y;
+}
+.chessboard > .square {
+  min-width: 0;
+  min-height: 0;
+}
+.chessboard .piece {
+  font-size: clamp(24px, min(5.6vw, 5.6vh), 58px);
 }
 .light {
   background: var(--light-square);
@@ -1232,6 +1239,7 @@ input:focus-visible {
 .puzzle-board {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   aspect-ratio: 1;
   width: 100%;
   border: 8px solid #fff;
@@ -1245,6 +1253,7 @@ input:focus-visible {
   aspect-ratio: 1;
   border: 0;
   min-width: 0;
+  min-height: 0;
   padding: 0;
 }
 .puzzle-board .light {
@@ -1322,6 +1331,18 @@ input:focus-visible {
 .replay-panel p button {
   margin: 3px;
 }
+.replay-panel > button {
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1px solid #d5e0d7;
+  border-radius: 10px;
+  background: #fff;
+  color: #285943;
+}
+.replay-panel > button:hover {
+  border-color: #c49a52;
+}
 .analysis-progress {
   padding: 12px;
   background: #f2f5ef;
@@ -1379,16 +1400,44 @@ input:focus-visible {
     margin: 14px auto;
   }
   .history-entry {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .history-entry > div,
+  .history-entry > strong {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .history-entry > strong {
+    overflow-wrap: anywhere;
+  }
+  .history-entry button {
+    min-height: 44px;
+    width: 100%;
   }
   .history-entry small {
     font-size: 11px;
   }
   .analysis-row {
-    grid-template-columns: 26px 38px 1fr;
+    grid-template-columns: 32px 48px minmax(0, 1fr);
+    grid-template-areas:
+      'ply played score'
+      'best best kind';
   }
-  .analysis-row span:nth-child(3) {
-    grid-column: 1/-1;
+  .analysis-row > span:nth-child(1) {
+    grid-area: ply;
+  }
+  .analysis-row > b {
+    grid-area: played;
+  }
+  .analysis-row > span:nth-child(3) {
+    grid-area: best;
+  }
+  .analysis-row > span:nth-child(4) {
+    grid-area: score;
+  }
+  .analysis-row > strong {
+    grid-area: kind;
+    justify-self: end;
   }
   .phase-title {
     align-items: flex-start;
@@ -1406,7 +1455,7 @@ input:focus-visible {
     padding: 15px;
   }
   .history-entry {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .history-entry button {
     font-size: 11px;

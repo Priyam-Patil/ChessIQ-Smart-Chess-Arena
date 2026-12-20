@@ -65,4 +65,4 @@ Import the private Git repository into Vercel when deployment is authorized. Sel
 
 ## Attribution
 
-Chess pieces are Unicode glyphs from system fonts. Stockfish Lite single-thread 19.0.2 is bundled locally from the `stockfish` npm package under GPL-3.0; the license and upstream notice are in `public/engine`. Upstream source and build project: [Stockfish.js](https://github.com/nmrugg/stockfish.js/). React and Vite use MIT licenses, Chess.js uses BSD-2-Clause, and Lucide React uses ISC. DM Sans and Playfair Display are requested from Google Fonts with system fallbacks.
+Chess pieces are Unicode glyphs from system fonts. Stockfish Lite single-thread 19.0.2 is bundled locally from the `stockfish` npm package under GPL-3.0; the license and upstream notice are in `public/engine`. Upstream source and build project: [Stockfish.js](https://github.com/nmrugg/stockfish.js/). React and Vite use MIT licenses, Chess.js uses BSD-2-Clause, and Lucide React uses ISC. Typography uses local system font stacks, so the application makes no font network requests.

@@ -669,12 +669,14 @@ export default function App() {
     >
       {screen === 'home' ? (
         <main className="home premium-home">
-          <header className="brand">
-            <div className="brand-mark">♞</div>
-            <span>
-              Chess<span className="brand-iq">IQ</span>
-            </span>
-          </header>
+          {!phasePage && (
+            <header className="brand">
+              <div className="brand-mark">♞</div>
+              <span>
+                Chess<span className="brand-iq">IQ</span>
+              </span>
+            </header>
+          )}
           {phasePage ? (
             <PhaseThree page={phasePage} onBack={() => setPhasePage(null)} />
           ) : (

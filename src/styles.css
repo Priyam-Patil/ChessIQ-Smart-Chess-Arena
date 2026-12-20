@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   color: #24332a;
   background: #f3f6f1;
   font-synthesis: none;
@@ -80,7 +79,7 @@ input:focus-visible {
   display: inline-block;
 }
 .hero h1 {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(60px, 8vw, 104px);
   line-height: 0.91;
   letter-spacing: -4px;
@@ -491,7 +490,7 @@ input:focus-visible {
   letter-spacing: 1.7px;
 }
 h2 {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 23px;
   margin: 7px 0 0;
 }
