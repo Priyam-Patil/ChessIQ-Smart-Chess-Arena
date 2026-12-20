@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Chess } from 'chess.js';
-import { makeGame, play, restoreGame, resultText } from './game';
+import { canClaimDraw, makeGame, play, restoreGame, resultText } from './game';
 import { materialBalance } from './material';
 
 describe('Chess.js game rules', () => {
@@ -60,11 +60,18 @@ describe('Chess.js game rules', () => {
       'Ng1',
       'Ng8',
     ]);
-    expect(resultText(game)).toBe('Draw by threefold repetition');
+    expect(resultText(game)).toBe(null);
+    expect(canClaimDraw(game)).toBe(true);
   });
   it('detects the 50-move rule and insufficient material', () => {
-    expect(resultText(new Chess('4k2r/8/8/8/8/8/8/R3K3 w - - 100 51'))).toBe(
-      'Draw by 50-move rule',
+    const fiftyMove = new Chess('4k2r/8/8/8/8/8/8/R3K3 w - - 100 51');
+    expect(resultText(fiftyMove)).toBe(null);
+    expect(canClaimDraw(fiftyMove)).toBe(true);
+    expect(canClaimDraw(new Chess('4k2r/8/8/8/8/8/8/R3K3 w - - 99 51'))).toBe(
+      true,
+    );
+    expect(resultText(new Chess('4k2r/8/8/8/8/8/8/R3K3 w - - 150 76'))).toBe(
+      'Draw by 75-move rule',
     );
     expect(resultText(new Chess('8/8/8/8/8/3k4/8/4K3 w - - 0 1'))).toBe(
       'Draw by insufficient material',

@@ -25,7 +25,13 @@ import type { PieceSymbol, Square, Color } from 'chess.js';
 import { useCallback, useEffect, useRef } from 'react';
 import type { Difficulty, GameMode } from './chess/computer';
 import { difficulties, parseUciMove } from './chess/computer';
-import { makeGame, play, colorName, resultText } from './chess/game';
+import {
+  makeGame,
+  play,
+  colorName,
+  resultText,
+  canClaimDraw,
+} from './chess/game';
 import { materialBalance } from './chess/material';
 import { explainMove } from './chess/moveCoach';
 import { useChess } from './hooks/useChess';
@@ -37,6 +43,12 @@ import {
 } from './services/preferences';
 import { playSound } from './services/sound';
 import { StockfishClient } from './services/stockfish';
+import PhaseThree from './features/PhaseThree';
+import type { PhasePage } from './features/PhaseThree';
+import { timeControls, formatClock } from './services/clocks';
+import type { TimeControl } from './services/clocks';
+import { useClocks } from './hooks/useClocks';
+import { recordCompleted } from './services/history';
 
 const glyph: Record<string, string> = {
   wk: '♔',
@@ -72,10 +84,41 @@ function hasSavedGame() {
     return false;
   }
 }
+function simpleHash(value: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++)
+    hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+}
+function loadTimeControl(): TimeControl {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem('chessiq-time-control-v1') ?? 'null',
+    ) as TimeControl | null;
+    if (
+      saved &&
+      typeof saved.id === 'string' &&
+      (saved.baseSeconds === null ||
+        (Number.isFinite(saved.baseSeconds) && saved.baseSeconds > 0)) &&
+      Number.isFinite(saved.incrementSeconds) &&
+      saved.incrementSeconds >= 0
+    )
+      return saved;
+  } catch {
+    /* use the unlimited default */
+  }
+  return timeControls[0];
+}
 export default function App() {
   const chess = useChess(),
     game = chess.game;
   const [screen, setScreen] = useState<'home' | 'game'>('home');
+  const [phasePage, setPhasePage] = useState<PhasePage | null>(null);
+  const [timeControl, setTimeControl] = useState<TimeControl>(loadTimeControl);
+  const [customMinutes, setCustomMinutes] = useState(5);
+  const [customIncrement, setCustomIncrement] = useState(3);
+  const [flagged, setFlagged] = useState<Color | null>(null);
+  const [drawResult, setDrawResult] = useState<string | null>(null);
   const [prefs, setPrefs] = useState(loadPreferences);
   const [showSettings, setShowSettings] = useState(false),
     [confirm, setConfirm] = useState<
@@ -86,11 +129,20 @@ export default function App() {
     difficulty: Difficulty;
     color: Color | 'random';
     theme: Preferences['theme'];
-  }>({ difficulty: 'medium', color: 'w', theme: prefs.theme });
+    mode: GameMode;
+    timeId: string;
+  }>({
+    difficulty: 'medium',
+    color: 'w',
+    theme: prefs.theme,
+    mode: 'local',
+    timeId: 'unlimited',
+  });
   const [pendingGame, setPendingGame] = useState<{
     mode: GameMode;
     difficulty: Difficulty;
     color: Color;
+    control: TimeControl;
   } | null>(null);
   const [thinking, setThinking] = useState(false);
   const [hintBusy, setHintBusy] = useState(false);
@@ -111,6 +163,30 @@ export default function App() {
   const [selected, setSelected] = useState<Square | null>(null),
     [focus, setFocus] = useState(false),
     [viewPly, setViewPly] = useState<number | null>(null);
+  const onFlag = useCallback(
+    (color: Color) => {
+      setFlagged(color);
+      playSound('flag', prefs);
+    },
+    [prefs],
+  );
+  const onLowTime = useCallback(() => playSound('lowTime', prefs), [prefs]);
+  const clocks = useClocks(
+    timeControl,
+    screen === 'game' && !flagged && !resultText(game, chess.resigned),
+    timeControl.incrementSeconds,
+    onFlag,
+    onLowTime,
+  );
+  const {
+    clock,
+    start: startClock,
+    move: clockMove,
+    stop: stopClock,
+    syncTurn,
+  } = clocks;
+  const clockRef = useRef(clock);
+  clockRef.current = clock;
   const updatePref = <K extends keyof Preferences>(
     key: K,
     value: Preferences[K],
@@ -126,7 +202,43 @@ export default function App() {
     [game, viewPly, history],
   );
   const reviewing = viewPly !== null && viewPly !== history.length;
-  const result = resultText(game, chess.resigned);
+  const result =
+    drawResult ??
+    (flagged
+      ? game.isInsufficientMaterial()
+        ? 'Draw on time — insufficient mating material'
+        : `${colorName(flagged === 'w' ? 'b' : 'w')} wins on time`
+      : resultText(game, chess.resigned));
+  useEffect(() => {
+    if (!result) return;
+    stopClock();
+    const san = game.history();
+    const gameRecord = {
+      id: `completed-${simpleHash(`${chess.mode}:${chess.playerColor}:${san.join('|')}:${result}`)}`,
+      date: new Date().toISOString(),
+      mode: chess.mode,
+      playerColor: chess.playerColor,
+      difficulty: chess.mode === 'computer' ? chess.difficulty : null,
+      control: timeControl,
+      result,
+      plies: san.length,
+      san,
+      pgn: game.pgn(),
+    };
+    recordCompleted(gameRecord);
+    if (prefs.sound && !flagged && !game.isCheckmate())
+      playSound('finish', prefs);
+  }, [
+    result,
+    game,
+    chess.mode,
+    chess.playerColor,
+    chess.difficulty,
+    timeControl,
+    prefs,
+    flagged,
+    stopClock,
+  ]);
   const computerTurn =
     chess.mode === 'computer' && game.turn() !== chess.playerColor && !result;
   const getEngine = () => {
@@ -180,7 +292,14 @@ export default function App() {
     );
   };
   const startNew = () => {
-    beginGame('local', chess.difficulty, 'w');
+    setSetup({
+      difficulty: chess.difficulty,
+      color: 'w',
+      theme: prefs.theme,
+      mode: 'local',
+      timeId: timeControl.id,
+    });
+    setSetupOpen(true);
   };
   const beginGame = (
     mode: GameMode,
@@ -192,11 +311,38 @@ export default function App() {
     setEngineError(null);
     updatePref('theme', setup.theme);
     if (hasSavedGame()) {
-      setPendingGame({ mode, difficulty, color: playerColor });
+      setPendingGame({
+        mode,
+        difficulty,
+        color: playerColor,
+        control: timeControl,
+      });
       setConfirm('new-game');
       return;
     }
     chess.startGame(mode, difficulty, playerColor);
+    const selectedControl =
+      setup.timeId === 'custom'
+        ? {
+            id: 'custom',
+            label: `Custom · ${customMinutes}+${customIncrement}`,
+            baseSeconds: customMinutes * 60,
+            incrementSeconds: customIncrement,
+          }
+        : (timeControls.find((control) => control.id === setup.timeId) ??
+          timeControls[0]);
+    setTimeControl(selectedControl);
+    try {
+      localStorage.setItem(
+        'chessiq-time-control-v1',
+        JSON.stringify(selectedControl),
+      );
+    } catch {
+      /* clock remains playable in memory */
+    }
+    setFlagged(null);
+    setDrawResult(null);
+    startClock('w', selectedControl);
     setSetupOpen(false);
     setScreen('game');
     setViewPly(null);
@@ -210,6 +356,20 @@ export default function App() {
       source: 'human' | 'engine' = 'human',
     ) => {
       if (reviewing || result || (source === 'human' && computerTurn)) return;
+      const mover = game.get(from)?.color;
+      const runningClock = clockRef.current;
+      const remaining =
+        mover === 'w' ? runningClock.whiteMs : runningClock.blackMs;
+      if (
+        mover &&
+        runningClock.active === mover &&
+        runningClock.lastAt !== null &&
+        remaining !== null &&
+        remaining <= Date.now() - runningClock.lastAt
+      ) {
+        onFlag(mover);
+        return;
+      }
       searchGeneration.current += 1;
       if (source === 'human' && hintBusy) {
         void engineRef.current?.cancel();
@@ -223,6 +383,7 @@ export default function App() {
       }
       const move = play(game, from, to, promo);
       if (move) {
+        if (piece) clockMove(piece.color);
         chess.redo.length = 0;
         setSelected(null);
         setViewPly(null);
@@ -244,7 +405,17 @@ export default function App() {
         );
       } else setSelected(null);
     },
-    [reviewing, result, computerTurn, hintBusy, prefs, game, chess.redo],
+    [
+      reviewing,
+      result,
+      computerTurn,
+      hintBusy,
+      prefs,
+      game,
+      chess.redo,
+      clockMove,
+      onFlag,
+    ],
   );
   const chooseSquare = (square: Square) => {
     if (result || reviewing || computerTurn || thinking) return;
@@ -266,15 +437,21 @@ export default function App() {
   const finishRestart = () => {
     stopEngine();
     chess.restart();
+    setDrawResult(null);
+    setFlagged(null);
+    startClock('w', timeControl);
     if (pendingGame) {
       chess.startGame(
         pendingGame.mode,
         pendingGame.difficulty,
         pendingGame.color,
       );
+      setTimeControl(pendingGame.control);
+      startClock('w', pendingGame.control);
       setPendingGame(null);
     }
     setConfirm(null);
+    setSetupOpen(false);
     setSelected(null);
     setHint(null);
     setEngineError(null);
@@ -293,18 +470,10 @@ export default function App() {
       difficulty: chess.difficulty,
       color: chess.playerColor,
       theme: prefs.theme,
+      mode: 'computer',
+      timeId: timeControl.id,
     });
     setSetupOpen(true);
-  };
-  const confirmComputerSetup = () => {
-    const color =
-      setup.color === 'random'
-        ? Math.random() < 0.5
-          ? 'w'
-          : 'b'
-        : setup.color;
-    setSetupOpen(false);
-    beginGame('computer', setup.difficulty, color);
   };
   const requestHint = async () => {
     if (result || reviewing || computerTurn || thinking || hintBusy) return;
@@ -371,7 +540,13 @@ export default function App() {
     setThinking(true);
     setEngineError(null);
     void client
-      .search(liveFen, chess.difficulty, moves)
+      .search(
+        liveFen,
+        chess.difficulty,
+        moves,
+        clockRef.current[game.turn() === 'w' ? 'whiteMs' : 'blackMs'] ??
+          undefined,
+      )
       .then((response) => {
         if (
           stale ||
@@ -426,17 +601,20 @@ export default function App() {
     void engineRef.current?.cancel();
     setHint(null);
     setHintBusy(false);
+    setDrawResult(null);
     const count =
       chess.mode === 'computer' && game.turn() === chess.playerColor
         ? Math.min(2, history.length)
         : 1;
     chess.undo(count);
+    syncTurn(game.turn());
   };
   const redo = () => {
     if (chess.mode === 'computer') {
       const count = Math.min(2, chess.redo.length);
       chess.redoMove(count);
     } else chess.redoMove();
+    syncTurn(game.turn());
   };
   return (
     <div
@@ -450,64 +628,84 @@ export default function App() {
               Chess<span className="brand-iq">IQ</span>
             </span>
           </header>
-          <section className="hero">
-            <div className="eyebrow">
-              <span /> THINK. MOVE. CONQUER.
-            </div>
-            <h1>
-              Make your
-              <br />
-              <em>next move</em>
-              <br />
-              count.
-            </h1>
-            <p className="intro">
-              Your board is ready. Take a breath, find your line, and play.
-            </p>
-            <button className="primary large" onClick={startNew}>
-              Play local multiplayer <ChevronRight size={19} />
-            </button>
-            <button className="computer-entry" onClick={startComputerSetup}>
-              <Bot size={18} /> Play vs computer <ChevronRight size={17} />
-            </button>
-            {hasSavedGame() && (
-              <button
-                className="continue-button"
-                onClick={() => {
-                  setScreen('game');
-                  setViewPly(null);
-                }}
-              >
-                Continue saved game <span>↗</span>
-              </button>
-            )}
-            <button
-              className="home-settings"
-              onClick={() => setShowSettings(true)}
-            >
-              <Settings2 size={17} /> Settings
-            </button>
-          </section>
-          <aside className="home-art premium-art">
-            <div className="art-top">
-              CHESSIQ <span>·</span> EST. YOUR NEXT MOVE
-            </div>
-            <div className="art-grid" />
-            <div className="art-piece">♞</div>
-            <div className="gold-orbit" />
-            <div className="art-quote">
-              “The beauty of a move lies
-              <br />
-              not in its appearance,
-              <br />
-              but in the thought behind it.”
-            </div>
-            <div className="art-bottom">
-              <span>01 — OPENING</span>
-              <span>♟ ♜ ♝ ♛</span>
-            </div>
-          </aside>
-          <footer className="footer">ChessIQ — Smart Chess Arena</footer>
+          {phasePage ? (
+            <PhaseThree page={phasePage} onBack={() => setPhasePage(null)} />
+          ) : (
+            <>
+              <section className="hero">
+                <div className="eyebrow">
+                  <span /> THINK. MOVE. CONQUER.
+                </div>
+                <h1>
+                  Make your
+                  <br />
+                  <em>next move</em>
+                  <br />
+                  count.
+                </h1>
+                <p className="intro">
+                  Your board is ready. Take a breath, find your line, and play.
+                </p>
+                <button className="primary large" onClick={startNew}>
+                  Play local multiplayer <ChevronRight size={19} />
+                </button>
+                <button className="computer-entry" onClick={startComputerSetup}>
+                  <Bot size={18} /> Play vs computer <ChevronRight size={17} />
+                </button>
+                {hasSavedGame() && (
+                  <button
+                    className="continue-button"
+                    onClick={() => {
+                      setScreen('game');
+                      setViewPly(null);
+                    }}
+                  >
+                    Continue saved game <span>↗</span>
+                  </button>
+                )}
+                <button
+                  className="home-settings"
+                  onClick={() => setShowSettings(true)}
+                >
+                  <Settings2 size={17} /> Settings
+                </button>
+                <nav className="home-feature-nav" aria-label="Chess activities">
+                  <button onClick={() => setPhasePage('puzzles')}>
+                    Chess puzzles
+                  </button>
+                  <button onClick={() => setPhasePage('daily')}>
+                    Daily challenge
+                  </button>
+                  <button onClick={() => setPhasePage('history')}>
+                    Game history
+                  </button>
+                  <button onClick={() => setPhasePage('stats')}>
+                    Statistics
+                  </button>
+                </nav>
+              </section>
+              <aside className="home-art premium-art">
+                <div className="art-top">
+                  CHESSIQ <span>·</span> EST. YOUR NEXT MOVE
+                </div>
+                <div className="art-grid" />
+                <div className="art-piece">♞</div>
+                <div className="gold-orbit" />
+                <div className="art-quote">
+                  “The beauty of a move lies
+                  <br />
+                  not in its appearance,
+                  <br />
+                  but in the thought behind it.”
+                </div>
+                <div className="art-bottom">
+                  <span>01 — OPENING</span>
+                  <span>♟ ♜ ♝ ♛</span>
+                </div>
+              </aside>
+              <footer className="footer">ChessIQ — Smart Chess Arena</footer>
+            </>
+          )}
         </main>
       ) : (
         <main className={`game-layout ${focus ? 'focus-layout' : ''}`}>
@@ -565,6 +763,11 @@ export default function App() {
                   <b>Black</b>
                   <small>{playerDescription('b')}</small>
                 </div>
+                <span
+                  className={`clock ${clock.active === 'b' ? 'clock-active' : ''}`}
+                >
+                  {formatClock(clock.blackMs)}
+                </span>
                 <div className="captured">
                   {captured('w').map((p, i) => (
                     <span key={i}>{p}</span>
@@ -683,6 +886,11 @@ export default function App() {
                   <b>White</b>
                   <small>{playerDescription('w')}</small>
                 </div>
+                <span
+                  className={`clock ${clock.active === 'w' ? 'clock-active' : ''}`}
+                >
+                  {formatClock(clock.whiteMs)}
+                </span>
                 <div className="captured">
                   {captured('b').map((p, i) => (
                     <span key={i}>{p}</span>
@@ -744,6 +952,24 @@ export default function App() {
                   <Flag size={16} />
                   <span>Resign</span>
                 </button>
+                {canClaimDraw(game) && !result && (
+                  <button
+                    onClick={() =>
+                      setDrawResult('Draw claimed under the chess rules')
+                    }
+                    title="Claim a draw under the chess rules"
+                  >
+                    <span>Claim draw</span>
+                  </button>
+                )}
+                {chess.mode === 'local' && !result && (
+                  <button
+                    onClick={() => setDrawResult('Draw by agreement')}
+                    title="Agree to a draw"
+                  >
+                    <span>Agree draw</span>
+                  </button>
+                )}
               </div>
             </section>
             {!focus && (
@@ -1001,7 +1227,7 @@ export default function App() {
           >
             <div className="modal-heading">
               <div>
-                <div className="eyebrow small-eye">COMPUTER MATCH</div>
+                <div className="eyebrow small-eye">NEW MATCH</div>
                 <h2>Set up your game</h2>
               </div>
               <button
@@ -1012,46 +1238,108 @@ export default function App() {
                 <X size={19} />
               </button>
             </div>
+            {setup.mode === 'computer' && (
+              <label className="setup-label">
+                Difficulty
+                <select
+                  value={setup.difficulty}
+                  onChange={(event) =>
+                    setSetup({
+                      ...setup,
+                      difficulty: event.target.value as Difficulty,
+                    })
+                  }
+                >
+                  {Object.entries(difficulties).map(([key, value]) => (
+                    <option key={key} value={key}>
+                      {value.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {setup.mode === 'computer' && (
+              <label className="setup-label">
+                Play as
+                <select
+                  value={setup.color}
+                  onChange={(event) =>
+                    setSetup({
+                      ...setup,
+                      color: event.target.value as Color | 'random',
+                    })
+                  }
+                >
+                  <option value="w">White</option>
+                  <option value="b">Black</option>
+                  <option value="random">Random</option>
+                </select>
+              </label>
+            )}
             <label className="setup-label">
-              Difficulty
+              Time control
               <select
-                value={setup.difficulty}
+                value={setup.timeId}
                 onChange={(event) =>
-                  setSetup({
-                    ...setup,
-                    difficulty: event.target.value as Difficulty,
-                  })
+                  setSetup({ ...setup, timeId: event.target.value })
                 }
               >
-                {Object.entries(difficulties).map(([key, value]) => (
-                  <option key={key} value={key}>
-                    {value.label}
+                {timeControls.map((control) => (
+                  <option key={control.id} value={control.id}>
+                    {control.label}
                   </option>
                 ))}
               </select>
             </label>
-            <label className="setup-label">
-              Play as
-              <select
-                value={setup.color}
-                onChange={(event) =>
-                  setSetup({
-                    ...setup,
-                    color: event.target.value as Color | 'random',
-                  })
-                }
-              >
-                <option value="w">White</option>
-                <option value="b">Black</option>
-                <option value="random">Random</option>
-              </select>
-            </label>
+            {setup.timeId === 'custom' && (
+              <div className="custom-clock-fields">
+                <label className="setup-label">
+                  Minutes
+                  <input
+                    type="number"
+                    min="1"
+                    max="180"
+                    value={customMinutes}
+                    onChange={(event) =>
+                      setCustomMinutes(Math.max(1, Number(event.target.value)))
+                    }
+                  />
+                </label>
+                <label className="setup-label">
+                  Increment seconds
+                  <input
+                    type="number"
+                    min="0"
+                    max="60"
+                    value={customIncrement}
+                    onChange={(event) =>
+                      setCustomIncrement(
+                        Math.max(0, Number(event.target.value)),
+                      )
+                    }
+                  />
+                </label>
+              </div>
+            )}
             <div className="modal-actions">
               <button className="secondary" onClick={() => setSetupOpen(false)}>
                 Cancel
               </button>
-              <button className="primary" onClick={confirmComputerSetup}>
-                <Bot size={17} /> Start match
+              <button
+                className="primary"
+                onClick={() => {
+                  const color =
+                    setup.mode === 'computer'
+                      ? setup.color === 'random'
+                        ? Math.random() < 0.5
+                          ? 'w'
+                          : 'b'
+                        : setup.color
+                      : 'w';
+                  beginGame(setup.mode, setup.difficulty, color);
+                }}
+              >
+                {setup.mode === 'computer' && <Bot size={17} />} Start match
               </button>
             </div>
           </section>
@@ -1153,6 +1441,9 @@ export default function App() {
                 className="primary"
                 onClick={() => {
                   chess.restart();
+                  startClock('w', timeControl);
+                  setFlagged(null);
+                  setDrawResult(null);
                   setViewPly(null);
                   setSelected(null);
                   playSound('start', prefs);

@@ -9,7 +9,12 @@ export function playSound(
     | 'mate'
     | 'promote'
     | 'start'
-    | 'finish',
+    | 'finish'
+    | 'puzzleCorrect'
+    | 'puzzleWrong'
+    | 'puzzleDone'
+    | 'lowTime'
+    | 'flag',
   prefs: Preferences,
 ) {
   if (!prefs.sound || prefs.volume <= 0 || typeof window === 'undefined')
@@ -27,6 +32,11 @@ export function playSound(
       promote: [440, 590, 740],
       start: [420, 560],
       finish: [550, 420, 330],
+      puzzleCorrect: [640, 790],
+      puzzleWrong: [230],
+      puzzleDone: [540, 680, 860],
+      lowTime: [700],
+      flag: [310, 210],
     };
     notes[kind].forEach((frequency, index) => {
       const oscillator = context!.createOscillator();

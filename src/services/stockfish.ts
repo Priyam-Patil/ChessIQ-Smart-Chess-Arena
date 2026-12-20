@@ -4,6 +4,7 @@ import { difficulties } from '../chess/computer';
 export type EngineResult = {
   bestMove: string | null;
   scoreCp: number | null;
+  scoreMate: number | null;
   depth: number;
   principalVariation: string[];
 };
@@ -67,9 +68,11 @@ export class StockfishClient {
     if (!search) return;
     const depth = line.match(/\bdepth (\d+)/)?.[1];
     const score = line.match(/\bscore cp (-?\d+)/)?.[1];
+    const mate = line.match(/\bscore mate (-?\d+)/)?.[1];
     const pv = line.match(/\bpv ((?:[a-h][1-8][a-h][1-8][qrbn]?\s*)+)/)?.[1];
     if (depth) search.info.depth = Number(depth);
     if (score) search.info.scoreCp = Number(score);
+    if (mate) search.info.scoreMate = Number(mate);
     if (pv) search.info.principalVariation = pv.trim().split(/\s+/);
     const best = line.match(/^bestmove (\S+)/)?.[1];
     if (best) {
@@ -96,6 +99,7 @@ export class StockfishClient {
     fen: string,
     difficulty: Difficulty,
     moves: string[] = [],
+    maxMoveTime?: number,
   ): Promise<EngineResult | null> {
     if (this.terminated)
       throw new Error('Stockfish worker has been terminated.');
@@ -113,6 +117,7 @@ export class StockfishClient {
           info: {
             bestMove: null,
             scoreCp: null,
+            scoreMate: null,
             depth: 0,
             principalVariation: [],
           },
@@ -126,7 +131,7 @@ export class StockfishClient {
             : `position fen ${fen}`,
         );
         this.worker.postMessage(
-          `go depth ${settings.depth} movetime ${settings.moveTime}`,
+          `go depth ${settings.depth} movetime ${Math.max(50, Math.min(settings.moveTime, maxMoveTime ?? settings.moveTime))}`,
         );
       });
       return result;
