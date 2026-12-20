@@ -6,6 +6,7 @@ export type Preferences = {
   previous: boolean;
   flipped: boolean;
   animate: boolean;
+  moveCoach: boolean;
   theme: BoardTheme;
 };
 export const defaultPreferences: Preferences = {
@@ -15,6 +16,7 @@ export const defaultPreferences: Preferences = {
   previous: true,
   flipped: false,
   animate: true,
+  moveCoach: false,
   theme: 'sage',
 };
 const KEY = 'chessiq-settings-v2';

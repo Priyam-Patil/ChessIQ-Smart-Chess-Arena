@@ -1,21 +1,41 @@
 import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
+import type { Color } from 'chess.js';
 import { restoreGame } from '../chess/game';
+import type { Difficulty, GameMode } from '../chess/computer';
 
-const KEY = 'chessiq-game-v2';
+const KEY = 'chessiq-game-v3';
+const LEGACY_KEY = 'chessiq-game-v2';
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as {
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
+    const saved = JSON.parse(raw ?? 'null') as {
       version?: number;
       history?: unknown;
       redo?: unknown;
       resigned?: 'w' | 'b' | null;
+      mode?: GameMode;
+      difficulty?: Difficulty;
+      playerColor?: Color;
     } | null;
     const restored = restoreGame(saved);
     return {
       ...restored,
+      mode:
+        saved?.version === 3 && saved.mode === 'computer'
+          ? ('computer' as const)
+          : ('local' as const),
+      difficulty:
+        saved?.version === 3 && saved.difficulty
+          ? saved.difficulty
+          : ('medium' as const),
+      playerColor:
+        saved?.version === 3 &&
+        (saved.playerColor === 'w' || saved.playerColor === 'b')
+          ? saved.playerColor
+          : ('w' as const),
       resigned:
-        saved?.version === 2 &&
+        (saved?.version === 2 || saved?.version === 3) &&
         (saved.resigned === 'w' || saved.resigned === 'b')
           ? saved.resigned
           : null,
@@ -24,6 +44,9 @@ function load() {
     return {
       game: new Chess(),
       redo: [] as string[],
+      mode: 'local' as GameMode,
+      difficulty: 'medium' as Difficulty,
+      playerColor: 'w' as Color,
       resigned: null as 'w' | 'b' | null,
     };
   }
@@ -37,10 +60,13 @@ export function useChess() {
       localStorage.setItem(
         KEY,
         JSON.stringify({
-          version: 2,
+          version: 3,
           history: state.game.history(),
           redo: state.redo,
           resigned: state.resigned,
+          mode: state.mode,
+          difficulty: state.difficulty,
+          playerColor: state.playerColor,
         }),
       );
     } catch {
@@ -57,16 +83,33 @@ export function useChess() {
       state.redo.length = 0;
       state.resigned = null;
     });
-  const undo = () =>
+  const startGame = (
+    mode: GameMode,
+    difficulty: Difficulty,
+    playerColor: Color,
+  ) =>
     mutate(() => {
-      const move = state.game.undo();
-      if (move) state.redo.unshift(move.san);
+      state.game.reset();
+      state.redo.length = 0;
+      state.resigned = null;
+      state.mode = mode;
+      state.difficulty = difficulty;
+      state.playerColor = playerColor;
+    });
+  const undo = (count = 1) =>
+    mutate(() => {
+      for (let i = 0; i < count; i += 1) {
+        const move = state.game.undo();
+        if (move) state.redo.unshift(move.san);
+      }
       state.resigned = null;
     });
-  const redoMove = () =>
+  const redoMove = (count = 1) =>
     mutate(() => {
-      const san = state.redo.shift();
-      if (san) state.game.move(san);
+      for (let i = 0; i < count; i += 1) {
+        const san = state.redo.shift();
+        if (san) state.game.move(san);
+      }
     });
   const resign = () =>
     mutate(() => {
@@ -79,9 +122,13 @@ export function useChess() {
   return {
     game: state.game,
     redo: state.redo,
+    mode: state.mode,
+    difficulty: state.difficulty,
+    playerColor: state.playerColor,
     resigned: state.resigned,
     mutate,
     restart,
+    startGame,
     undo,
     redoMove,
     resign,

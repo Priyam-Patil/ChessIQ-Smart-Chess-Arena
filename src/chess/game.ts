@@ -15,7 +15,8 @@ export function restoreGame(value: unknown): { game: Chess; redo: string[] } {
   if (!value || typeof value !== 'object')
     return { game: new Chess(), redo: [] };
   const item = value as Partial<SavedGame>;
-  if (item.version !== 2) return { game: new Chess(), redo: [] };
+  if (item.version !== 2 && item.version !== 3)
+    return { game: new Chess(), redo: [] };
   if (
     !Array.isArray(item.history) ||
     !Array.isArray(item.redo) ||
