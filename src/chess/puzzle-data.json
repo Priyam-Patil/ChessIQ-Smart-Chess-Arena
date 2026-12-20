@@ -1,0 +1,317 @@
+[
+  {
+    "id": "lichess-vbM8w",
+    "fen": "r7/3kp1N1/3p1p2/1p1Pb3/8/qP6/P1Qp2P1/1K3R2 w - - 0 1",
+    "side": "w",
+    "line": ["c2c6", "d7d8", "g7e6"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-I5b6k",
+    "fen": "r1b2rk1/pp3p1p/2q1pp2/8/4R3/5Q2/P4PPP/R5K1 w - - 0 1",
+    "side": "w",
+    "line": ["e4g4", "g8h8", "f3f6"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-606Dj",
+    "fen": "5rk1/1p2Qppp/5r2/p4n2/P2q4/1B1PR3/2P3PP/4R2K w - - 1 1",
+    "side": "w",
+    "line": ["e7f8", "g8f8", "e3e8"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-J7MbS",
+    "fen": "2k2b1r/2p2r1p/2Np2p1/p2P4/4p3/P5P1/5PP1/1R2KR2 w - - 1 1",
+    "side": "w",
+    "line": ["b1b8", "c8d7", "b8d8"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-xXV2t",
+    "fen": "rn2r1k1/pp2pp2/2pq1bp1/5b2/7Q/1BNp4/PPP2PP1/2KR2NR w - - 0 1",
+    "side": "w",
+    "line": ["h4h7", "g8f8", "h7f7"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-YWFHk",
+    "fen": "5k2/1p2qrbQ/4p3/1p1pP3/3P4/1P5R/r4P1P/6RK w - - 1 1",
+    "side": "w",
+    "line": ["h7h8", "g7h8", "h3h8"],
+    "level": "Intermediate",
+    "theme": "Mate in two",
+    "explanation": "Force checkmate through the recorded sequence; the opponent reply is played automatically."
+  },
+  {
+    "id": "lichess-JZkBw",
+    "fen": "r3k1nr/p2bbppp/2n1p3/qN1pP3/Q1pP4/2P2N2/P4PPP/R1B1KB1R w KQkq - 1 1",
+    "side": "w",
+    "line": ["a4a5", "c6a5", "b5c7", "e8d8", "c7a8"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-qDJKZ",
+    "fen": "r2r2k1/1b3ppp/p2Rpn2/qp6/4P3/P4Q1P/1P2NPP1/1B1R2K1 b - - 1 1",
+    "side": "b",
+    "line": ["d8d6", "d1d6", "a5e1", "g1h2", "e1b1"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-yO0IQ",
+    "fen": "r5k1/1R3p2/P1pqp1pp/3p4/1Q6/n3P2P/5PP1/R5K1 b - - 1 1",
+    "side": "b",
+    "line": ["d6b4", "b7b4", "a3c2", "b4a4", "c2a1"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-iH8E1",
+    "fen": "1kq4r/p1p1Q3/1p5p/2N2rp1/8/7P/PPP1R1PK/8 w - - 0 1",
+    "side": "w",
+    "line": ["c5d7", "b8a8", "e7e4", "c7c6", "e4f5"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-wPUAA",
+    "fen": "B5k1/4qpp1/r4n1p/p7/8/6P1/2Q1PP2/2R3K1 w - - 1 1",
+    "side": "w",
+    "line": ["c2c8", "g8h7", "c8a6"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-G6fg6",
+    "fen": "r2q1rk1/2p2ppp/8/8/1Q1nP3/3P1N2/1PP3PP/1K1R1R2 b - - 0 1",
+    "side": "b",
+    "line": ["a8a1", "b1a1", "d4c2", "a1b1", "c2b4"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-H6D0H",
+    "fen": "2rq1rk1/p4pB1/1p2pb2/3b3Q/8/3B4/PP2nPPP/RN3R1K b - - 1 1",
+    "side": "b",
+    "line": ["d5g2", "h1g2", "e2f4", "g2g1", "f4h5"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-cYc8t",
+    "fen": "r5k1/pp1b1p1p/3P2p1/2p5/5P2/2r3N1/P5PP/3R1RK1 w - - 1 1",
+    "side": "w",
+    "line": ["g3e4", "c3c2", "e4f6", "g8g7", "f6d7"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-C7sNi",
+    "fen": "8/1Nr2kp1/P1nR1p1p/4p3/3p2P1/8/4KP1P/8 w - - 1 1",
+    "side": "w",
+    "line": ["d6c6", "c7c6", "b7d8", "f7g8", "d8c6"],
+    "level": "Intermediate",
+    "theme": "Fork",
+    "explanation": "The knight or queen creates a double attack; follow the forcing line to collect material."
+  },
+  {
+    "id": "lichess-rNfLh",
+    "fen": "2kr3r/ppp1bppp/2npq3/3Q4/1P2BB2/2P2P2/P1P2P1P/2KR3R w - - 1 1",
+    "side": "w",
+    "line": ["e4f5", "c8b8", "f5e6"],
+    "level": "Intermediate",
+    "theme": "Pin",
+    "explanation": "Exploit the pinned defender with the forcing move sequence."
+  },
+  {
+    "id": "lichess-stOmJ",
+    "fen": "r1bqkbr1/pp3p2/2p1p2p/3PP1n1/3P1Q2/P4N2/1PB2PPP/RN3RK1 b q - 0 1",
+    "side": "b",
+    "line": ["g5h3", "g1h1", "h3f4"],
+    "level": "Intermediate",
+    "theme": "Pin",
+    "explanation": "Exploit the pinned defender with the forcing move sequence."
+  },
+  {
+    "id": "lichess-eJZMz",
+    "fen": "r1b3k1/1pp4p/6pb/p1pPp3/2P4q/1P1Q3P/P3NNP1/1K1R3R b - - 0 1",
+    "side": "b",
+    "line": ["c8f5", "g2g3", "f5d3"],
+    "level": "Intermediate",
+    "theme": "Pin",
+    "explanation": "Exploit the pinned defender with the forcing move sequence."
+  },
+  {
+    "id": "lichess-8RMV2",
+    "fen": "r3k2r/ppb2p1p/4b3/5pB1/3N4/2P2P2/PP3P1P/R4RK1 b kq - 1 1",
+    "side": "b",
+    "line": ["h8g8", "h2h4", "h7h6", "d4e6", "f7e6"],
+    "level": "Intermediate",
+    "theme": "Pin",
+    "explanation": "Exploit the pinned defender with the forcing move sequence."
+  },
+  {
+    "id": "lichess-bHjMN",
+    "fen": "3rr1k1/1p3p1p/p1n3pb/8/3P1p2/1PPK1BP1/1P2NP1P/R6R b - - 1 1",
+    "side": "b",
+    "line": ["c6e5", "d3c2", "e5f3"],
+    "level": "Intermediate",
+    "theme": "Pin",
+    "explanation": "Exploit the pinned defender with the forcing move sequence."
+  },
+  {
+    "id": "lichess-qYLOe",
+    "fen": "7r/1q1kr1b1/1n2p1R1/pp1pPp2/2pP1P1Q/P1P1B2P/1P4P1/5R1K w - - 1 1",
+    "side": "w",
+    "line": ["h4e7", "d7e7", "g6g7", "e7d8", "g7b7"],
+    "level": "Intermediate",
+    "theme": "Skewer",
+    "explanation": "Attack the more valuable piece first, then take the exposed piece behind it."
+  },
+  {
+    "id": "lichess-0QstX",
+    "fen": "1r1q2k1/5p2/1p4pp/p1n5/P2bB3/5Q1P/1P3PP1/3RB1K1 b - - 1 1",
+    "side": "b",
+    "line": ["c5e4", "f3e4", "d4f2", "g1f2", "d8d1"],
+    "level": "Intermediate",
+    "theme": "Discovered attack",
+    "explanation": "Move the front piece to uncover the attack and win material."
+  },
+  {
+    "id": "lichess-XmVf7",
+    "fen": "5k2/3P4/5bp1/p1p5/2n3B1/P7/4RPKP/3r4 w - - 1 1",
+    "side": "w",
+    "line": ["e2e8", "f8g7", "g4d1"],
+    "level": "Intermediate",
+    "theme": "Discovered attack",
+    "explanation": "Move the front piece to uncover the attack and win material."
+  },
+  {
+    "id": "lichess-Hmm0D",
+    "fen": "rnbq1r2/ppp2ppk/4p3/4p1b1/3P3P/8/PPP2PP1/RN1QK2R w KQ - 0 1",
+    "side": "w",
+    "line": ["h4g5", "h7g6", "d1h5"],
+    "level": "Intermediate",
+    "theme": "Discovered attack",
+    "explanation": "Move the front piece to uncover the attack and win material."
+  },
+  {
+    "id": "lichess-sVTj4",
+    "fen": "7k/5Q1p/p5pq/1p6/1P4K1/6P1/P6P/8 b - - 1 1",
+    "side": "b",
+    "line": ["h6h5", "g4f4", "g6g5", "f4e5", "h5f7"],
+    "level": "Intermediate",
+    "theme": "Discovered attack",
+    "explanation": "Move the front piece to uncover the attack and win material."
+  },
+  {
+    "id": "lichess-hHgq4",
+    "fen": "8/8/p1P5/8/5k2/5p1p/P4Kp1/3R4 b - - 0 1",
+    "side": "b",
+    "line": ["h3h2", "c6c7", "h2h1q", "d1d4", "f4e5"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-ibqpT",
+    "fen": "2r2k2/2qr1p1p/pp1R2p1/2P1p3/1P2P3/P1QR1P2/6PP/6K1 b - - 0 1",
+    "side": "b",
+    "line": ["d7d6", "d3d6", "c7d6", "c5d6", "c8c3"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-vT1gN",
+    "fen": "3r2k1/1p3p2/2pq1Qpp/p6P/3P4/6P1/1P2RP2/6K1 w - - 1 1",
+    "side": "w",
+    "line": ["e2e8", "d8e8", "f6d6"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-T6LsE",
+    "fen": "8/5p2/1Q6/p2q4/k5P1/6KP/8/8 b - - 1 1",
+    "side": "b",
+    "line": ["d5b3", "b6b3", "a4b3", "h3h4", "a5a4"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-MScY0",
+    "fen": "8/8/4p2P/3p4/3n1p2/8/PRb5/3k3K w - - 0 1",
+    "side": "w",
+    "line": ["b2c2", "d4c2", "h6h7"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-zRabi",
+    "fen": "r2q1rk1/1p2ppb1/bn1p2pp/8/p2nP2B/P2R1N2/BP1N1PPP/2R1Q1K1 w - - 0 1",
+    "side": "w",
+    "line": ["d3d4", "g7d4", "f3d4"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-VzaDm",
+    "fen": "r3rbk1/pp3ppp/8/nQ6/3P4/P1q2N2/5PPP/R1B2RK1 w - - 0 1",
+    "side": "w",
+    "line": ["c1d2", "c3c4", "b5a5"],
+    "level": "Intermediate",
+    "theme": "Winning material",
+    "explanation": "The forcing sequence wins material or secures a decisive advantage."
+  },
+  {
+    "id": "lichess-h7Jjl",
+    "fen": "5rk1/1p3p1p/1n4P1/pP6/2B5/P4K2/5P2/3r2R1 w - - 0 1",
+    "side": "w",
+    "line": ["g6f7", "g8h8", "g1g8", "f8g8", "f7g8q"],
+    "level": "Intermediate",
+    "theme": "Tactical combination",
+    "explanation": "Find the forcing tactical sequence and meet the recorded defense."
+  },
+  {
+    "id": "lichess-Rtqa4",
+    "fen": "8/7k/6p1/3p4/8/4Q1PK/P4P2/3q4 b - - 0 1",
+    "side": "b",
+    "line": ["d1h1", "h3g4", "h1h5", "g4f4", "h5f5"],
+    "level": "Intermediate",
+    "theme": "Tactical combination",
+    "explanation": "Find the forcing tactical sequence and meet the recorded defense."
+  },
+  {
+    "id": "lichess-PFAD9",
+    "fen": "4Q3/pp4pk/5p2/2P5/P3p2p/1PB3r1/3P1K2/5B1q w - - 1 1",
+    "side": "w",
+    "line": ["e8h5", "h7g8", "f1c4", "g8f8", "h5f7"],
+    "level": "Intermediate",
+    "theme": "Tactical combination",
+    "explanation": "Find the forcing tactical sequence and meet the recorded defense."
+  }
+]

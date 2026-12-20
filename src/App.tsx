@@ -167,6 +167,49 @@ export default function App() {
   const [selected, setSelected] = useState<Square | null>(null),
     [focus, setFocus] = useState(false),
     [viewPly, setViewPly] = useState<number | null>(null);
+  useEffect(() => {
+    if (!showSettings && !setupOpen && !confirm && !promotion) return;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const dialog = document.querySelector<HTMLElement>(
+      '.modal-backdrop .modal',
+    );
+    const focusable = () =>
+      dialog?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ) ?? [];
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (confirm) setConfirm(null);
+        else if (promotion) {
+          setPromotion(null);
+          setSelected(null);
+        } else if (setupOpen) setSetupOpen(false);
+        else setShowSettings(false);
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0],
+        last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [showSettings, setupOpen, confirm, promotion]);
   const onFlag = useCallback(
     (color: Color) => {
       setFlagged(color);
@@ -1172,12 +1215,15 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setShowSettings(false)}>
           <section
             className="modal settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-heading">
               <div>
                 <div className="eyebrow small-eye">PREFERENCES</div>
-                <h2>Settings</h2>
+                <h2 id="settings-title">Settings</h2>
               </div>
               <button
                 className="icon-button"
@@ -1266,12 +1312,15 @@ export default function App() {
         <div className="modal-backdrop" onClick={() => setSetupOpen(false)}>
           <section
             className="modal setup-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="setup-title"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="modal-heading">
               <div>
                 <div className="eyebrow small-eye">NEW MATCH</div>
-                <h2>Set up your game</h2>
+                <h2 id="setup-title">Set up your game</h2>
               </div>
               <button
                 className="icon-button"
@@ -1390,7 +1439,12 @@ export default function App() {
       )}
       {confirm && (
         <div className="modal-backdrop">
-          <section className="modal confirm-modal">
+          <section
+            className="modal confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-title"
+          >
             <div className="eyebrow small-eye">
               {confirm === 'resign'
                 ? 'RESIGN GAME'
@@ -1400,7 +1454,7 @@ export default function App() {
                     ? 'START NEW GAME'
                     : 'RESTART GAME'}
             </div>
-            <h2>
+            <h2 id="confirm-title">
               {confirm === 'resign'
                 ? 'Resign this game?'
                 : confirm === 'reset'
@@ -1448,9 +1502,14 @@ export default function App() {
       )}
       {promotion && (
         <div className="modal-backdrop">
-          <section className="modal promotion-modal">
+          <section
+            className="modal promotion-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="promotion-title"
+          >
             <div className="eyebrow small-eye">PAWN PROMOTION</div>
-            <h2>Choose a piece</h2>
+            <h2 id="promotion-title">Choose a piece</h2>
             <div className="promotion-options">
               {(['q', 'r', 'b', 'n'] as PieceSymbol[]).map((piece) => (
                 <button
@@ -1469,12 +1528,17 @@ export default function App() {
       )}
       {screen === 'game' && result && (
         <div className="modal-backdrop">
-          <section className="modal result-modal">
+          <section
+            className="modal result-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="result-title"
+          >
             <div className="result-crown">
               <Crown size={25} />
             </div>
             <div className="eyebrow small-eye">GAME COMPLETE</div>
-            <h2>{result}</h2>
+            <h2 id="result-title">{result}</h2>
             <p>{history.length} half-moves played</p>
             <div className="modal-actions">
               <button className="secondary" onClick={() => setScreen('home')}>

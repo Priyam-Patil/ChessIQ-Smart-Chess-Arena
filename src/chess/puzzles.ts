@@ -1,4 +1,5 @@
 import { Chess, type Color, type Square } from 'chess.js';
+import curatedPuzzles from './puzzle-data.json';
 export type Puzzle = {
   id: string;
   fen: string;
@@ -191,7 +192,7 @@ function buildPuzzles(): Puzzle[] {
   }
   return output;
 }
-export const puzzles = buildPuzzles();
+export const puzzles = [...buildPuzzles(), ...(curatedPuzzles as Puzzle[])];
 export function validatePuzzle(puzzle: Puzzle): boolean {
   try {
     const game = new Chess(puzzle.fen);
@@ -216,6 +217,81 @@ export function validatePuzzle(puzzle: Puzzle): boolean {
   } catch {
     return false;
   }
+}
+
+export type PuzzleStepResult = {
+  correct: boolean;
+  nextIndex: number;
+  complete: boolean;
+  opponentReply: string | null;
+};
+
+/** Applies the solver's move and the puzzle's recorded forced reply, if any. */
+export function playPuzzleStep(
+  game: Chess,
+  puzzle: Puzzle,
+  lineIndex: number,
+  playedUci: string,
+): PuzzleStepResult {
+  if (lineIndex < 0 || lineIndex >= puzzle.line.length)
+    return {
+      correct: false,
+      nextIndex: lineIndex,
+      complete: false,
+      opponentReply: null,
+    };
+  const expected = puzzle.line[lineIndex];
+  const playedMove = game
+    .moves({ verbose: true })
+    .find(
+      (move) => `${move.from}${move.to}${move.promotion ?? ''}` === playedUci,
+    );
+  const exactSolution = playedUci === expected;
+  let equivalentMate = false;
+  if (
+    !exactSolution &&
+    puzzle.line.length === 1 &&
+    puzzle.theme.toLowerCase().includes('mate') &&
+    playedMove
+  ) {
+    const trial = new Chess(game.fen());
+    trial.move(playedMove.san);
+    equivalentMate = trial.isCheckmate();
+  }
+  if (!playedMove || (!exactSolution && !equivalentMate))
+    return {
+      correct: false,
+      nextIndex: lineIndex,
+      complete: false,
+      opponentReply: null,
+    };
+  const nextGame = new Chess(game.fen());
+  nextGame.move(playedMove.san);
+  let nextIndex = exactSolution ? lineIndex + 1 : puzzle.line.length;
+  let opponentReply: string | null = null;
+  if (nextIndex < puzzle.line.length && nextGame.turn() !== puzzle.side) {
+    const uci = puzzle.line[nextIndex];
+    const reply = nextGame
+      .moves({ verbose: true })
+      .find((move) => `${move.from}${move.to}${move.promotion ?? ''}` === uci);
+    if (!reply)
+      return {
+        correct: false,
+        nextIndex: lineIndex,
+        complete: false,
+        opponentReply: null,
+      };
+    nextGame.move(reply.san);
+    opponentReply = uci;
+    nextIndex++;
+  }
+  game.load(nextGame.fen());
+  return {
+    correct: true,
+    nextIndex,
+    complete: nextIndex >= puzzle.line.length,
+    opponentReply,
+  };
 }
 export function dailyPuzzleIndex(date: string, total = puzzles.length) {
   const n = Number(date.replace(/-/g, ''));

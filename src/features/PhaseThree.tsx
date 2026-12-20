@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -9,7 +9,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Chess, type Square } from 'chess.js';
-import { puzzles, dailyPuzzleIndex, type Puzzle } from '../chess/puzzles';
+import {
+  puzzles,
+  dailyPuzzleIndex,
+  playPuzzleStep,
+  type Puzzle,
+} from '../chess/puzzles';
 import { StockfishClient } from '../services/stockfish';
 import { calculateStatistics } from '../services/statistics';
 import {
@@ -87,15 +92,18 @@ function PuzzleBoard({
   puzzle,
   onSolved,
   revealed,
+  hinted,
 }: {
   puzzle: Puzzle;
-  onSolved: () => void;
+  onSolved: (revealed: boolean) => void;
   revealed: boolean;
+  hinted: boolean;
 }) {
   const [game, setGame] = useState(() => new Chess(puzzle.fen));
   const [selected, setSelected] = useState<Square | null>(null);
   const [feedback, setFeedback] = useState('Find the best move.');
   const [done, setDone] = useState(false);
+  const [lineIndex, setLineIndex] = useState(0);
   const prefs = loadPreferences();
   const board = game.board();
   const legal = selected ? game.moves({ square: selected, verbose: true }) : [];
@@ -113,8 +121,8 @@ function PuzzleBoard({
       return;
     }
     const uci = `${target.from}${target.to}${target.promotion ?? ''}`;
-    const expected = puzzle.line[0];
-    if (uci !== expected) {
+    const step = playPuzzleStep(game, puzzle, lineIndex, uci);
+    if (!step.correct) {
       const progress = getProgress();
       progress.attempted = Array.from(
         new Set([...progress.attempted, puzzle.id]),
@@ -125,26 +133,30 @@ function PuzzleBoard({
       playSound('puzzleWrong', prefs);
       return;
     }
-    game.move(target.san);
     setGame(new Chess(game.fen()));
+    setLineIndex(step.nextIndex);
     setSelected(null);
-    setDone(true);
+    setDone(step.complete);
     setFeedback(
-      game.isCheckmate()
-        ? 'Checkmate. Puzzle solved.'
-        : 'Correct move. Puzzle solved.',
+      step.complete
+        ? game.isCheckmate()
+          ? 'Checkmate. Puzzle solved.'
+          : 'Correct move. Puzzle solved.'
+        : step.opponentReply
+          ? 'Correct. The opponent’s forced reply was played.'
+          : 'Correct move. Find the next forcing move.',
     );
     const progress = getProgress();
     progress.attempted = Array.from(
       new Set([...progress.attempted, puzzle.id]),
     );
-    if (!revealed)
+    if (step.complete && !revealed)
       progress.solved = Array.from(new Set([...progress.solved, puzzle.id]));
     setProgress(progress);
-    playSound(game.isCheckmate() ? 'puzzleDone' : 'puzzleCorrect', prefs);
-    onSolved();
+    playSound(step.complete ? 'puzzleDone' : 'puzzleCorrect', prefs);
+    if (step.complete) onSolved(revealed);
   };
-  const target = puzzle.line[0];
+  const target = puzzle.line[Math.min(lineIndex, puzzle.line.length - 1)];
   const hintedFrom = target.slice(0, 2);
   const hintedTo = target.slice(2, 4);
   return (
@@ -159,7 +171,7 @@ function PuzzleBoard({
                 key={sq}
                 aria-label={`${sq}${piece ? ` ${piece.color === 'w' ? 'white' : 'black'} ${piece.type}` : ''}`}
                 onClick={() => playSquare(sq)}
-                className={`square ${(r + f) % 2 ? 'dark' : 'light'} ${selected === sq ? 'selected' : ''} ${m ? 'puzzle-target' : ''} ${revealed && (hintedFrom === sq || hintedTo === sq) ? 'puzzle-hint' : ''}`}
+                className={`square ${(r + f) % 2 ? 'dark' : 'light'} ${selected === sq ? 'selected' : ''} ${m ? 'puzzle-target' : ''} ${(revealed || hinted) && (hintedFrom === sq || hintedTo === sq) ? 'puzzle-hint' : ''}`}
               >
                 {piece && (
                   <span
@@ -173,12 +185,18 @@ function PuzzleBoard({
           }),
         )}
       </div>
-      <p className={`puzzle-feedback ${done ? 'success' : ''}`}>
+      <p
+        className={`puzzle-feedback ${done ? 'success' : ''}`}
+        role="status"
+        aria-live="polite"
+      >
         {done
           ? feedback
           : revealed
             ? `Solution: ${target} — ${puzzle.explanation}`
-            : feedback}
+            : hinted
+              ? 'Hint: focus on the highlighted move and its tactical target.'
+              : feedback}
       </p>
     </div>
   );
@@ -197,6 +215,7 @@ export default function PhaseThree({
   const [level, setLevel] = useState<Puzzle['level'] | 'All'>('All');
   const [refresh, setRefresh] = useState(0);
   const [reveal, setReveal] = useState(false);
+  const [hinted, setHinted] = useState(false);
   const [history, setHistory] = useState(loadHistory());
   const [selectedRecord, setSelectedRecord] = useState<GameRecord | null>(null);
   const [replayPly, setReplayPly] = useState(0);
@@ -216,6 +235,22 @@ export default function PhaseThree({
   const cancelAnalysis = useRef(0);
   const analysisEngineRef = useRef<StockfishClient | null>(null);
   const [analysisGame, setAnalysisGame] = useState<GameRecord | null>(null);
+  useEffect(
+    () => () => {
+      cancelAnalysis.current++;
+      analysisEngineRef.current?.terminate();
+      analysisEngineRef.current = null;
+    },
+    [],
+  );
+  useEffect(() => {
+    if (!confirmId) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setConfirmId(null);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [confirmId]);
   const collection = useMemo(
     () =>
       level === 'All' ? puzzles : puzzles.filter((p) => p.level === level),
@@ -386,6 +421,7 @@ export default function PhaseThree({
                       setLevel(item);
                       setIndex(0);
                       setReveal(false);
+                      setHinted(false);
                       setRefresh((v) => v + 1);
                     }}
                   >
@@ -399,13 +435,14 @@ export default function PhaseThree({
             <PuzzleBoard
               key={`${puzzle.id}-${refresh}`}
               puzzle={puzzle}
-              onSolved={() => {
+              hinted={hinted}
+              onSolved={(wasRevealed) => {
                 const saved = getProgress();
                 saved.attempted = Array.from(
                   new Set([...saved.attempted, puzzle.id]),
                 );
                 setProgress(saved);
-                solveDaily(reveal);
+                solveDaily(wasRevealed);
                 setRefresh((value) => value + 1);
               }}
               revealed={
@@ -418,9 +455,17 @@ export default function PhaseThree({
               onClick={() => {
                 setRefresh((v) => v + 1);
                 setReveal(false);
+                setHinted(false);
               }}
             >
               Retry <RotateCcw size={15} />
+            </button>
+            <button
+              onClick={() => {
+                setHinted(true);
+              }}
+            >
+              <Lightbulb size={15} /> Hint
             </button>
             <button
               onClick={() => {
@@ -429,14 +474,6 @@ export default function PhaseThree({
                   new Set([...(saved.revealed ?? []), puzzle.id]),
                 );
                 setProgress(saved);
-                setReveal(true);
-                setFeedbackPlaceholder();
-              }}
-            >
-              <Lightbulb size={15} /> Hint
-            </button>
-            <button
-              onClick={() => {
                 setReveal(true);
                 setRefresh((v) => v + 1);
               }}
@@ -449,6 +486,7 @@ export default function PhaseThree({
                 onClick={() => {
                   setIndex((index + 1) % collection.length);
                   setReveal(false);
+                  setHinted(false);
                   setRefresh((v) => v + 1);
                 }}
               >
@@ -663,8 +701,13 @@ export default function PhaseThree({
           )}
           {confirmId && (
             <div className="modal-backdrop">
-              <section className="modal confirm-modal">
-                <h2>
+              <section
+                className="modal confirm-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="history-confirm-title"
+              >
+                <h2 id="history-confirm-title">
                   {confirmId === 'all'
                     ? 'Clear all game history?'
                     : 'Delete this game?'}
@@ -740,9 +783,6 @@ export default function PhaseThree({
       <footer className="game-footer">ChessIQ — Smart Chess Arena</footer>
     </main>
   );
-  function setFeedbackPlaceholder() {
-    setRefresh((v) => v + 1);
-  }
 }
 function makeReplay(san: string[], ply: number) {
   const game = new Chess();
