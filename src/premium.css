@@ -798,6 +798,340 @@ input:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* Mobile-first gameplay refinements. Keep the board as the visual anchor. */
+.mobile-history-toggle {
+  display: none;
+}
+.game-more-menu {
+  display: contents;
+}
+@media (max-width: 680px) {
+  .app-shell {
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .home {
+    min-height: 100dvh;
+    padding: 18px 18px calc(54px + env(safe-area-inset-bottom));
+  }
+  .hero {
+    padding-top: clamp(20px, 5vh, 42px);
+  }
+  .hero h1 {
+    font-size: clamp(45px, 13vw, 65px);
+  }
+  .premium-art {
+    height: clamp(130px, 36vw, 180px);
+    margin-top: 16px;
+  }
+  .art-piece {
+    font-size: clamp(100px, 29vw, 145px);
+  }
+  .game-layout {
+    min-height: 100dvh;
+    padding: 0 12px env(safe-area-inset-bottom);
+  }
+  .game-header {
+    height: 54px;
+    gap: 6px;
+  }
+  .game-header .brand {
+    font-size: 18px;
+  }
+  .game-header .back-button,
+  .game-header .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .game-header .mode-chip {
+    max-width: 86px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .game-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 0 4px;
+  }
+  .board-column {
+    width: 100%;
+    max-width: none;
+  }
+  .players {
+    height: 48px;
+    gap: 7px;
+    padding: 0 3px;
+  }
+  .player-name {
+    min-width: 50px;
+  }
+  .player-name b {
+    font-size: 12px;
+  }
+  .player-name small {
+    max-width: 98px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+  .avatar {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+  .clock {
+    min-width: 61px;
+    padding: 5px 7px;
+    font-size: 15px;
+  }
+  .captured {
+    min-width: 0;
+    max-width: 90px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .board-wrap {
+    width: 100%;
+  }
+  .chessboard {
+    width: 100%;
+    aspect-ratio: 1;
+    touch-action: manipulation;
+  }
+  .square {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    touch-action: manipulation;
+  }
+  .piece[draggable='true'] {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-drag: element;
+  }
+  .piece {
+    font-size: clamp(31px, 11.1vw, 58px);
+  }
+  .controls {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .controls > button {
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
+  }
+  .controls > button span {
+    font-size: 10px;
+  }
+  .game-more-menu {
+    position: absolute;
+    z-index: 10;
+    right: 0;
+    bottom: calc(100% + 7px);
+    width: min(230px, 80vw);
+    display: grid;
+    padding: 7px;
+    gap: 3px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 12px 34px #20352b25;
+  }
+  .game-more-menu button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--green);
+    background: #fff;
+    text-align: left;
+  }
+  .game-more-menu button:hover:not(:disabled) {
+    background: #f1f5ef;
+  }
+  .hint-button {
+    min-height: 44px;
+  }
+  .history-card {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .mobile-history-toggle {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 13px;
+    border: 0;
+    color: var(--green);
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .mobile-history-toggle span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .mobile-history-toggle b {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .mobile-history-open .mobile-history-toggle svg {
+    transform: rotate(180deg);
+  }
+  .history-body {
+    padding: 0 13px 13px;
+  }
+  .mobile-history-closed .history-body {
+    display: none;
+  }
+  .history-head {
+    display: none;
+  }
+  .history-card .hint-button {
+    display: none;
+  }
+  .history-card .status-banner {
+    margin: 5px 0 9px;
+  }
+  .move-list {
+    max-height: 170px;
+  }
+  .move-row {
+    min-height: 40px;
+  }
+  .move-row button {
+    min-height: 40px;
+  }
+  .replay-tools button {
+    width: 40px;
+    height: 40px;
+  }
+  .game-footer {
+    padding: 14px 0 calc(12px + env(safe-area-inset-bottom));
+  }
+  .modal-backdrop {
+    padding: 12px;
+    align-items: center;
+  }
+  .modal {
+    width: min(100%, 480px);
+    max-width: calc(100vw - 24px);
+    max-height: min(90dvh, 700px);
+    padding: 18px;
+  }
+  .setting-row,
+  .theme-choice,
+  .setup-modal button,
+  .modal-actions button {
+    min-height: 44px;
+  }
+  .phase-page {
+    min-height: 100dvh;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .phase-title {
+    flex-wrap: wrap;
+  }
+  .phase-title h1 {
+    font-size: clamp(25px, 7vw, 34px);
+  }
+  .phase-card {
+    width: 100%;
+  }
+  .phase-card button,
+  .home-feature-nav button {
+    min-height: 44px;
+  }
+  .history-actions-head {
+    flex-wrap: wrap;
+  }
+  .history-actions-head button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .game-layout {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+  .players {
+    gap: 4px;
+  }
+  .player-name small {
+    max-width: 70px;
+  }
+  .captured {
+    max-width: 62px;
+    font-size: 12px;
+  }
+  .clock {
+    min-width: 58px;
+    font-size: 14px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .controls > button {
+    min-height: 44px;
+  }
+  .home-feature-nav {
+    gap: 6px;
+  }
+  .home-feature-nav button {
+    padding: 8px 9px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) and (max-width: 900px) {
+  .home {
+    min-height: 100dvh;
+  }
+  .premium-art {
+    display: none;
+  }
+  .hero {
+    padding-top: 10px;
+  }
+  .game-content {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .board-column {
+    width: min(63vw, calc(100dvh - 115px));
+  }
+  .history-card {
+    flex: 1;
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
+  }
+}
 .clock {
   font-variant-numeric: tabular-nums;
   font-size: clamp(14px, 2vw, 19px);

@@ -20,6 +20,8 @@ import {
   Lightbulb,
   Bot,
   Sparkles,
+  MoreHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 import type { PieceSymbol, Square, Color } from 'chess.js';
 import { useCallback, useEffect, useRef } from 'react';
@@ -145,6 +147,8 @@ export default function App() {
     control: TimeControl;
   } | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [hintBusy, setHintBusy] = useState(false);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [hint, setHint] = useState<{
@@ -928,106 +932,7 @@ export default function App() {
                   <span>Flip</span>
                 </button>
                 <button
-                  onClick={() => setFocus((v) => !v)}
-                  title={focus ? 'Exit focus mode' : 'Focus mode'}
-                >
-                  {focus ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-                  <span>{focus ? 'Exit focus' : 'Focus'}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    stopEngine();
-                    setConfirm('restart');
-                  }}
-                  title="Restart"
-                >
-                  <RotateCcw size={17} />
-                  <span>Restart</span>
-                </button>
-                <button
-                  onClick={askToResign}
-                  disabled={Boolean(result)}
-                  title="Resign"
-                >
-                  <Flag size={16} />
-                  <span>Resign</span>
-                </button>
-                {canClaimDraw(game) && !result && (
-                  <button
-                    onClick={() =>
-                      setDrawResult('Draw claimed under the chess rules')
-                    }
-                    title="Claim a draw under the chess rules"
-                  >
-                    <span>Claim draw</span>
-                  </button>
-                )}
-                {chess.mode === 'local' && !result && (
-                  <button
-                    onClick={() => setDrawResult('Draw by agreement')}
-                    title="Agree to a draw"
-                  >
-                    <span>Agree draw</span>
-                  </button>
-                )}
-              </div>
-            </section>
-            {!focus && (
-              <aside className="history-card">
-                <div className="history-head">
-                  <div>
-                    <div className="eyebrow small-eye">GAME RECORD</div>
-                    <h2>{reviewing ? 'Move replay' : 'Move history'}</h2>
-                  </div>
-                  <div className="move-count">
-                    {history.length}
-                    <span>HALF MOVES</span>
-                  </div>
-                </div>
-                <div className="status-banner">
-                  {reviewing ? (
-                    <>
-                      <RotateCw size={16} />
-                      <span>Reviewing position after {viewPly} half-moves</span>
-                    </>
-                  ) : result ? (
-                    <>
-                      <Crown size={17} />
-                      <span>{result}</span>
-                    </>
-                  ) : engineError ? (
-                    <>
-                      <span className="error-dot" />
-                      <span>{engineError}</span>
-                    </>
-                  ) : thinking ? (
-                    <>
-                      <span className="status-dot thinking-dot" />
-                      <span>Stockfish is thinking…</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="status-dot" />
-                      <span>
-                        {game.isCheck() ? 'Check — ' : ''}
-                        {colorName(game.turn())} to move
-                      </span>
-                    </>
-                  )}
-                </div>
-                {prefs.moveCoach && history.length > 0 && !reviewing && (
-                  <div className="coach-note">
-                    <Sparkles size={15} />
-                    <span>
-                      {(() => {
-                        const moves = game.history({ verbose: true });
-                        return explainMove(game, moves[moves.length - 1]);
-                      })()}
-                    </span>
-                  </div>
-                )}
-                <button
-                  className="hint-button"
+                  className="game-hint-control"
                   onClick={() => void requestHint()}
                   disabled={
                     thinking ||
@@ -1037,88 +942,226 @@ export default function App() {
                     (chess.mode === 'computer' &&
                       game.turn() !== chess.playerColor)
                   }
+                  title="Show a chess hint"
                 >
-                  <Lightbulb size={16} />{' '}
-                  {hintBusy
-                    ? 'Finding a hint…'
-                    : visibleHint
-                      ? 'Hint shown'
-                      : 'Show a hint'}
+                  <Lightbulb size={17} />
+                  <span>{hintBusy ? 'Hint…' : 'Hint'}</span>
                 </button>
-                <div className="replay-tools">
-                  <button onClick={() => replayTo(0)} title="Start">
-                    <SkipBack size={15} />
-                  </button>
-                  <button
-                    onClick={() => replayTo((viewPly ?? history.length) - 1)}
-                    title="Previous move"
-                  >
-                    <ChevronLeft size={17} />
-                  </button>
-                  <input
-                    aria-label="Replay move"
-                    type="range"
-                    min="0"
-                    max={history.length}
-                    value={viewPly ?? history.length}
-                    onChange={(e) => replayTo(Number(e.target.value))}
-                  />
-                  <button
-                    onClick={() => replayTo((viewPly ?? history.length) + 1)}
-                    title="Next move"
-                  >
-                    <ChevronRight size={17} />
-                  </button>
-                  <button
-                    onClick={() => replayTo(history.length)}
-                    title="Live position"
-                  >
-                    <SkipForward size={15} />
-                  </button>
-                </div>
-                <div className="move-list">
-                  {Array.from(
-                    { length: Math.ceil(history.length / 2) },
-                    (_, i) => (
-                      <div
-                        className={`move-row ${viewPly !== null && viewPly >= i * 2 + 1 && viewPly <= i * 2 + 2 ? 'replay-active' : ''}`}
-                        key={i}
+                <button
+                  className="more-toggle"
+                  aria-expanded={moreOpen}
+                  aria-label="More game actions"
+                  onClick={() => setMoreOpen((open) => !open)}
+                >
+                  <MoreHorizontal size={18} />
+                  <span>More</span>
+                </button>
+                {moreOpen && (
+                  <div className="game-more-menu">
+                    <button
+                      onClick={() => {
+                        setFocus((v) => !v);
+                        setMoreOpen(false);
+                      }}
+                    >
+                      {focus ? (
+                        <Minimize2 size={17} />
+                      ) : (
+                        <Maximize2 size={17} />
+                      )}
+                      <span>{focus ? 'Exit focus mode' : 'Focus mode'}</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        stopEngine();
+                        setConfirm('restart');
+                        setMoreOpen(false);
+                      }}
+                    >
+                      <RotateCcw size={17} />
+                      <span>Restart game</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        askToResign();
+                        setMoreOpen(false);
+                      }}
+                      disabled={Boolean(result)}
+                    >
+                      <Flag size={16} />
+                      <span>Resign</span>
+                    </button>
+                    {canClaimDraw(game) && !result && (
+                      <button
+                        onClick={() => {
+                          setDrawResult('Draw claimed under the chess rules');
+                          setMoreOpen(false);
+                        }}
+                        title="Claim a draw under the chess rules"
                       >
-                        <span className="move-num">
-                          {String(i + 1).padStart(2, '0')}
+                        <span>Claim draw</span>
+                      </button>
+                    )}
+                    {chess.mode === 'local' && !result && (
+                      <button
+                        onClick={() => {
+                          setDrawResult('Draw by agreement');
+                          setMoreOpen(false);
+                        }}
+                        title="Agree to a draw"
+                      >
+                        <span>Agree draw</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+            {!focus && (
+              <aside
+                className={`history-card ${mobileHistoryOpen ? 'mobile-history-open' : 'mobile-history-closed'}`}
+              >
+                <button
+                  className="mobile-history-toggle"
+                  aria-expanded={mobileHistoryOpen}
+                  onClick={() => setMobileHistoryOpen((open) => !open)}
+                >
+                  <span>
+                    <ChevronDown size={17} />{' '}
+                    {reviewing ? 'Move replay' : 'Move history'}
+                  </span>
+                  <b>{history.length} half moves</b>
+                </button>
+                <div className="history-body">
+                  <div className="history-head">
+                    <div>
+                      <div className="eyebrow small-eye">GAME RECORD</div>
+                      <h2>{reviewing ? 'Move replay' : 'Move history'}</h2>
+                    </div>
+                    <div className="move-count">
+                      {history.length}
+                      <span>HALF MOVES</span>
+                    </div>
+                  </div>
+                  <div className="status-banner">
+                    {reviewing ? (
+                      <>
+                        <RotateCw size={16} />
+                        <span>
+                          Reviewing position after {viewPly} half-moves
                         </span>
-                        <button onClick={() => replayTo(i * 2 + 1)}>
-                          {history[i * 2]}
-                        </button>
-                        <button
-                          onClick={() =>
-                            history[i * 2 + 1] && replayTo(i * 2 + 2)
-                          }
+                      </>
+                    ) : result ? (
+                      <>
+                        <Crown size={17} />
+                        <span>{result}</span>
+                      </>
+                    ) : engineError ? (
+                      <>
+                        <span className="error-dot" />
+                        <span>{engineError}</span>
+                      </>
+                    ) : thinking ? (
+                      <>
+                        <span className="status-dot thinking-dot" />
+                        <span>Stockfish is thinking…</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="status-dot" />
+                        <span>
+                          {game.isCheck() ? 'Check — ' : ''}
+                          {colorName(game.turn())} to move
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  {prefs.moveCoach && history.length > 0 && !reviewing && (
+                    <div className="coach-note">
+                      <Sparkles size={15} />
+                      <span>
+                        {(() => {
+                          const moves = game.history({ verbose: true });
+                          return explainMove(game, moves[moves.length - 1]);
+                        })()}
+                      </span>
+                    </div>
+                  )}
+                  <div className="replay-tools">
+                    <button onClick={() => replayTo(0)} title="Start">
+                      <SkipBack size={15} />
+                    </button>
+                    <button
+                      onClick={() => replayTo((viewPly ?? history.length) - 1)}
+                      title="Previous move"
+                    >
+                      <ChevronLeft size={17} />
+                    </button>
+                    <input
+                      aria-label="Replay move"
+                      type="range"
+                      min="0"
+                      max={history.length}
+                      value={viewPly ?? history.length}
+                      onChange={(e) => replayTo(Number(e.target.value))}
+                    />
+                    <button
+                      onClick={() => replayTo((viewPly ?? history.length) + 1)}
+                      title="Next move"
+                    >
+                      <ChevronRight size={17} />
+                    </button>
+                    <button
+                      onClick={() => replayTo(history.length)}
+                      title="Live position"
+                    >
+                      <SkipForward size={15} />
+                    </button>
+                  </div>
+                  <div className="move-list">
+                    {Array.from(
+                      { length: Math.ceil(history.length / 2) },
+                      (_, i) => (
+                        <div
+                          className={`move-row ${viewPly !== null && viewPly >= i * 2 + 1 && viewPly <= i * 2 + 2 ? 'replay-active' : ''}`}
+                          key={i}
                         >
-                          {history[i * 2 + 1] ?? '—'}
-                        </button>
-                      </div>
-                    ),
+                          <span className="move-num">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <button onClick={() => replayTo(i * 2 + 1)}>
+                            {history[i * 2]}
+                          </button>
+                          <button
+                            onClick={() =>
+                              history[i * 2 + 1] && replayTo(i * 2 + 2)
+                            }
+                          >
+                            {history[i * 2 + 1] ?? '—'}
+                          </button>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  <div className="history-note">
+                    {reviewing
+                      ? 'Historical positions are read-only.'
+                      : `Material · White ${balance.white} — Black ${balance.black}`}
+                  </div>
+                  {result && (
+                    <button
+                      className="rematch-button"
+                      onClick={() => {
+                        chess.restart();
+                        setViewPly(null);
+                        setSelected(null);
+                        playSound('start', prefs);
+                      }}
+                    >
+                      <RematchIcon size={16} /> Play rematch
+                    </button>
                   )}
                 </div>
-                <div className="history-note">
-                  {reviewing
-                    ? 'Historical positions are read-only.'
-                    : `Material · White ${balance.white} — Black ${balance.black}`}
-                </div>
-                {result && (
-                  <button
-                    className="rematch-button"
-                    onClick={() => {
-                      chess.restart();
-                      setViewPly(null);
-                      setSelected(null);
-                      playSound('start', prefs);
-                    }}
-                  >
-                    <RematchIcon size={16} /> Play rematch
-                  </button>
-                )}
               </aside>
             )}
           </div>
