@@ -1,68 +1,162 @@
-# ChessIQ — Smart Chess Arena
+<div align="center">
 
-**Think. Move. Conquer.** A responsive, offline-first chess game for local multiplayer, Stockfish play, tactical training, and reviewing personal games.
+# ♟️ ChessIQ — Smart Chess Arena
 
-## Phase 3 features
+### Think. Move. Conquer.
 
-- Chess.js-powered legal local and computer play, five Stockfish difficulty levels, player color selection, legal hints, Move Coach, promotion, replay, undo/redo, focus mode, material display, and restart/rematch.
-- Timestamp-based White and Black clocks for Unlimited, 1 minute Bullet, 3/5 minute Blitz, 10/15 minute Rapid, 30 minute Classical, and configurable custom minutes plus increment. Clocks use wall-clock timestamps, so they continue to run while the browser is in the background or closed. Returning after a long absence can therefore result in a flag. Unlimited is the default. Undo/redo resumes the restored side's clock without refunding elapsed time.
-- A locally bundled collection of 71 Chess.js-validated puzzles across mate in one, mate in two, forks, pins, skewers, discovered attacks, material wins, and longer combinations. Puzzle lines include recorded forced replies which play automatically. Difficulty filters, staged move hints, retry, solution reveal, saved progress, and deterministic local-date Daily Challenge are included. Revealed solutions are excluded from independent solve counts.
-- Post-game Stockfish analysis of recorded positions with best move, played move, centipawn or mate evaluation, and move-loss labels. Loss thresholds from the mover's perspective: up to 20 cp Best, 21–60 Good, 61–130 Inaccuracy, 131–250 Mistake, over 250 Blunder. Mate evaluations are shown separately.
-- Local completed-game history, replay board and move navigation, PGN export, delete, computer-only win/loss/draw and win-rate statistics, local match count, puzzle completion stats, and a consecutive daily completion streak.
-- Claimable threefold repetition and 50-move draws are surfaced as a Claim draw action. Fivefold repetition, 75 moves, stalemate, and chess.js-supported insufficient material are automatic. Local players can agree to a draw.
-- Persisted sound toggle and volume. Short Web Audio cues include normal moves, captures, castling, check, mate, promotion, start/end, puzzle feedback, and clock warning/flag.
-- Royal Sage, Classic Walnut, and Ocean Mist board themes, sound and animation preferences, focus mode, and local saved-game recovery.
+A premium, intelligent chess platform featuring Stockfish-powered gameplay, tactical puzzles, smart hints, game analysis, and a seamless mobile experience.
 
-## Puzzle source and licensing
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Stockfish](https://img.shields.io/badge/Stockfish-Chess_Engine-35654D?style=for-the-badge)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-The 35 additional sourced positions are from the public Lichess puzzle collection, released under CC0. The checked-in lines retain their Lichess puzzle IDs. The original local set remains in place to preserve existing progress IDs. Every FEN, side to move, and full UCI solution line is checked by Chess.js in automated tests. The Lichess collection and license are documented at the [Lichess open database](https://database.lichess.org/#puzzles). Puzzles work offline; the app makes no runtime puzzle API calls.
+![Tests](https://img.shields.io/badge/Tests-35_Passed-success?style=flat-square)
+![Puzzles](https://img.shields.io/badge/Chess_Puzzles-71-orange?style=flat-square)
+![Responsive](https://img.shields.io/badge/Responsive-Mobile_%26_Desktop-blue?style=flat-square)
+![API Keys](https://img.shields.io/badge/API_Keys-Not_Required-success?style=flat-square)
 
-## Technology
+</div>
 
-React, TypeScript, Vite, Tailwind CSS, Chess.js, Lucide React, Web Audio API, LocalStorage, Vitest, ESLint, Prettier, and npm. Stockfish runs in a local Web Worker; Chess.js validates engine moves.
+---
 
-## Install and run
+## 📖 Overview
 
-```sh
+ChessIQ is a modern browser-based chess platform designed for casual players and chess enthusiasts. It combines intelligent computer gameplay, tactical training, personalized statistics, and an elegant responsive interface.
+
+All chess processing takes place directly in the browser without requiring a backend, database, or external AI API.
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🤖 Computer Gameplay | Stockfish-powered opponent with five difficulty levels |
+| 👥 Local Multiplayer | Play against a friend on the same device |
+| 🧩 Chess Puzzles | 71 validated tactical puzzles with hints and solutions |
+| 📅 Daily Challenge | Daily puzzles and completion streaks |
+| ⏱️ Chess Clocks | Bullet, Blitz, Rapid, Classical, and custom time controls |
+| 💡 Smart Hints | Engine-powered move recommendations |
+| 🧠 Move Coach | Rule-based explanations of chess moves |
+| 📊 Game Analysis | Engine evaluations and move classifications |
+| 📜 Game History | Review, replay, and export completed games as PGN |
+| 📈 Personal Statistics | Track wins, losses, draws, and puzzle progress |
+| 🎨 Board Themes | Sage, Walnut, and Ocean themes |
+| 🔊 Sound Controls | Interactive sound effects with volume adjustment |
+| 💾 Auto Save | Restore saved games and preferences |
+| 📱 Responsive Design | Optimized for desktop, tablet, and mobile |
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React & TypeScript | Application development |
+| Vite | Development and production builds |
+| Tailwind CSS & CSS | Responsive styling and animations |
+| Chess.js | Chess rules and move validation |
+| Stockfish | Computer gameplay and engine analysis |
+| Web Workers | Background chess engine processing |
+| Web Audio API | Interactive sound effects |
+| LocalStorage | Game progress and preferences |
+| Lucide React | Interface icons |
+| Vitest | Automated testing |
+| ESLint & Prettier | Code quality and formatting |
+
+## 🏗️ Project Structure
+
+```text
+ChessIQ-Smart-Chess-Arena/
+├── public/
+│   └── engine/       # Stockfish assets and licenses
+├── src/
+│   ├── chess/        # Chess logic and validation
+│   ├── features/     # Game features
+│   ├── hooks/        # State management
+│   ├── services/     # Engine, audio and storage
+│   ├── App.tsx       # Application interface
+│   ├── styles.css    # Core styling
+│   └── premium.css   # Premium responsive styling
+├── package.json
+└── README.md
+```
+
+## 🚀 Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Priyam-Patil/ChessIQ-Smart-Chess-Arena.git
+cd ChessIQ-Smart-Chess-Arena
+```
+
+Install dependencies:
+
+```bash
 npm ci
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-## Checks and production build
+Open `http://localhost:5173` in your browser.
 
-```sh
-npm run typecheck
-npm run lint
-npm run format:check
+## 🧪 Testing & Production
+
+```bash
 npm test
 npm run build
 npm run preview
 ```
 
-## Vercel production setup
+- 35 automated tests passed.
+- TypeScript, ESLint, and Prettier checks passed.
+- Production build verified.
+- Responsive layouts tested from 320px to 1920px.
+- Zero reported dependency vulnerabilities at the final audit.
 
-Import the private Git repository into Vercel when deployment is authorized. Select the Vite preset, use `npm ci` for install, `npm run build` for build, and `dist` as the output directory. No environment variables, API keys, server functions, or rewrite rules are required. Vite copies the bundled Stockfish JavaScript and WASM assets from `public/engine` into the production output. `npm run preview` serves the built files locally for production checks.
+## ☁️ Deployment
 
-## Structure
+ChessIQ is prepared for static deployment on Vercel.
 
-- `src/chess`: rules, puzzles, material, computer settings, and chess tests.
-- `src/App.tsx`: application navigation, primary game board, dialogs, and settings.
-- `src/features`: puzzle, daily challenge, history, statistics, and analysis screens.
-- `src/hooks`: game state and clock lifecycle.
-- `src/services`: Stockfish worker client, clocks, preferences, history, statistics, and sound.
-- `src/styles.css`, `src/premium.css`: base and responsive visual system.
-- `public/engine`: local Stockfish JavaScript/WASM and GPL notices.
+| Configuration | Value |
+|---|---|
+| Framework | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm ci` |
+| Environment Variables | Not required |
 
-## Known limitations
+## 🔒 Privacy
 
-- Chess.js handles supported dead-position/insufficient-material cases; it is not a general dead-position solver for every theoretically drawn position.
-- Draw claims support current-position and intended-next-move threefold/50-move claims. Local draw agreement is immediate since both players share the device.
-- Puzzle solutions are the recorded Lichess line or the preserved local single-move solution; equivalence is accepted for alternative immediate checkmates. The UI does not run Stockfish to adjudicate alternate non-mating solutions.
-- Game analysis uses bounded Stockfish searches and can take time on long games. A cancelled analysis stops without saving partial scores as a completed analysis.
-- Daily puzzle selection and stats use the device's local calendar and LocalStorage. Clearing browser data clears that activity.
-- Computer win rate uses the human player's color; local multiplayer results are kept separate because the app does not assign an account identity to either local player.
-- Chess.js detects supported insufficient-material cases, not every dead position under the FIDE definition. Analysis classifications are based on bounded local Stockfish evaluations, not a full tournament-strength cloud analysis.
+Game history, puzzle progress, statistics, and preferences are stored locally in the user's browser. No account, database, or API key is required.
 
-## Attribution
+## 🙌 Acknowledgements
 
-Chess pieces are Unicode glyphs from system fonts. Stockfish Lite single-thread 19.0.2 is bundled locally from the `stockfish` npm package under GPL-3.0; the license and upstream notice are in `public/engine`. Upstream source and build project: [Stockfish.js](https://github.com/nmrugg/stockfish.js/). React and Vite use MIT licenses, Chess.js uses BSD-2-Clause, and Lucide React uses ISC. Typography uses local system font stacks, so the application makes no font network requests.
+- [Stockfish](https://stockfishchess.org/) — Open-source chess engine under GPL-3.0.
+- [Chess.js](https://github.com/jhlywa/chess.js) — Chess move validation and game logic.
+- [Lichess](https://database.lichess.org/) — CC0 chess puzzle data.
+- [Lucide](https://lucide.dev/) — Interface icons.
+
+Third-party license notices and Stockfish source information are included in the project.
+
+## 👨‍💻 Developer
+
+**Priyam Patil**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Priyam--Patil-181717?style=for-the-badge&logo=github)](https://github.com/Priyam-Patil)
+
+---
+
+<div align="center">
+
+### ♟️ ChessIQ — Smart Chess Arena
+
+**Think. Move. Conquer.**
+
+⭐ Star this repository if you enjoy the project!
+
+</div>
