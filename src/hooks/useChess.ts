@@ -7,7 +7,7 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { version?: number; history?: unknown; redo?: unknown; resigned?: 'w'|'b'|null } | null;
     const restored = restoreGame(saved);
-    return { ...restored, resigned: saved?.version === 2 ? saved.resigned ?? null : null };
+    return { ...restored, resigned: saved?.version === 2 && (saved.resigned === 'w' || saved.resigned === 'b') ? saved.resigned : null };
   } catch { return { game: new Chess(), redo: [] as string[], resigned: null as 'w'|'b'|null }; }
 }
 export function useChess() {

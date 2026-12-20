@@ -8,7 +8,7 @@ import { defaultPreferences, loadPreferences, savePreferences, type Preferences 
 import { playSound } from './services/sound';
 
 const glyph:Record<string,string>={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-function hasSavedGame(){try{const x=JSON.parse(localStorage.getItem('chessiq-game-v2')??'null');return x?.version===2&&Array.isArray(x.history)&&x.history.length>0;}catch{return false;}}
+function hasSavedGame(){try{const x=JSON.parse(localStorage.getItem('chessiq-game-v2')??'null');return x?.version===2&&Array.isArray(x.history)&&x.history.length>0&&!resultText(makeGame(x.history),x.resigned==='w'||x.resigned==='b'?x.resigned:null);}catch{return false;}}
 export default function App(){
  const chess=useChess(),game=chess.game;
  const [screen,setScreen]=useState<'home'|'game'>('home');
@@ -27,7 +27,7 @@ export default function App(){
  const balance=materialBalance(game);
  const captured=(color:Color)=>{const initial={p:8,n:2,b:2,r:2,q:1};const current={p:0,n:0,b:0,r:0,q:0};game.board().flat().forEach(piece=>{if(piece?.color===color&&piece.type!=='k')current[piece.type]++;});return Object.entries(initial).flatMap(([type,count])=>Array.from({length:Math.max(0,count-current[type as keyof typeof current])},()=>glyph[`${color}${type}`]));};
  const startNew=()=>{if(history.length)setConfirm('restart');else{setScreen('game');playSound('start',prefs);}};
- const doMove=(from:Square,to:Square,promo?:PieceSymbol)=>{if(reviewing||result)return;const piece=game.get(from);if(piece?.type==='p'&&(to[1]==='8'||to[1]==='1')&&!promo){setPromotion({from,to,color:piece.color});return;}const move=play(game,from,to,promo);if(move){chess.redo.length=0;setSelected(null);setViewPly(null);playSound(game.isCheckmate()?'mate':game.isGameOver()?'finish':move.isCheck()?'check':move.isPromotion()?'promote':move.isKingsideCastle()||move.isQueensideCastle()?'castle':move.isCapture()||move.isEnPassant()?'capture':'move',prefs);}else setSelected(null);};
+ const doMove=(from:Square,to:Square,promo?:PieceSymbol)=>{if(reviewing||result)return;const piece=game.get(from);if(piece?.type==='p'&&(to[1]==='8'||to[1]==='1')&&!promo){setPromotion({from,to,color:piece.color});return;}const move=play(game,from,to,promo);if(move){chess.redo.length=0;setSelected(null);setViewPly(null);playSound(game.isCheckmate()?'mate':game.isGameOver()?'finish':move.isPromotion()?'promote':move.isCheck()?'check':move.isKingsideCastle()||move.isQueensideCastle()?'castle':move.isCapture()||move.isEnPassant()?'capture':'move',prefs);}else setSelected(null);};
  const chooseSquare=(square:Square)=>{if(result||reviewing)return;const piece=game.get(square);if(selected){if(legal.some(m=>m.to===square)){doMove(selected,square);return;}if(piece?.color===game.turn()){setSelected(square);return;}setSelected(null);return;}if(piece?.color===game.turn())setSelected(square);};
  const finishRestart=()=>{chess.restart();setConfirm(null);setSelected(null);setViewPly(null);setScreen('game');playSound('start',prefs);};
  const replayTo=(ply:number)=>setViewPly(Math.min(history.length,Math.max(0,ply)));
